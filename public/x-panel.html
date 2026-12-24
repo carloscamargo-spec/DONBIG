@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETO en X · Aprobación</title>
+<style>
+  :root { --bg:#0e0f12; --card:#181a20; --line:#2a2d36; --text:#f1f2f4; --mute:#9aa0ab; --acc:#e8ff3a; --ok:#3ddc84; --bad:#ff5d5d; --warn:#ffb84d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 16px; z-index:2; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .mode { font-size:12px; color:var(--mute); }
+  .mode b { color:var(--acc); font-weight:600; }
+  main { max-width:680px; margin:0 auto; padding:12px 16px 80px; }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px; padding:10px 14px; min-height:44px; cursor:pointer; }
+  button.primary { background:var(--acc); color:#111; border-color:var(--acc); font-weight:700; }
+  button.danger { color:var(--bad); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .tabs button.on { border-color:var(--acc); color:var(--acc); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .meta { font-size:13px; color:var(--mute); display:flex; flex-wrap:wrap; gap:4px 12px; margin-bottom:8px; }
+  .match { font-weight:700; font-size:17px; }
+  .pick { margin:4px 0 10px; }
+  .pick b { color:var(--acc); }
+  textarea { width:100%; min-height:150px; background:#0b0c0f; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; resize:vertical; }
+  .count { font-size:12px; color:var(--mute); text-align:right; }
+  .count.over { color:var(--bad); }
+  .issue { font-size:13px; border-radius:8px; padding:6px 10px; margin:6px 0; }
+  .issue.block { background:#3a1717; color:#ffb3b3; }
+  .issue.warn { background:#3a2c12; color:#ffd699; }
+  .note { font-size:13px; color:var(--mute); font-style:italic; margin:6px 0; }
+  .posted { white-space:pre-wrap; background:#0b0c0f; border-radius:10px; padding:10px; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); }
+  .tag.ok { color:var(--ok); border-color:var(--ok); } .tag.bad { color:var(--bad); border-color:var(--bad); }
+  input { font:inherit; width:100%; background:#0b0c0f; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; min-height:44px; }
+  label { font-size:13px; color:var(--mute); display:block; margin:10px 0 4px; }
+  #login { max-width:380px; margin:15vh auto; padding:0 16px; }
+  #msg { position:fixed; left:16px; right:16px; bottom:16px; background:#222; border:1px solid var(--line); border-radius:10px; padding:12px; display:none; z-index:3; }
+  .empty { color:var(--mute); text-align:center; padding:40px 0; }
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>BETO en X</h1>
+  <label for="tok">Clave del panel</label>
+  <input id="tok" type="password" autocomplete="current-password">
+  <label for="who">Tu nombre (queda registrado en cada aprobación)</label>
+  <input id="who" type="text" autocomplete="name">
+  <div class="bar"><button class="primary" id="enter">Entrar</button></div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>BETO en X · Aprobación de pronósticos</h1>
+    <div class="mode" id="mode"></div>
+  </header>
+  <main>
+    <div class="bar">
+      <button class="primary" id="gen">Generar borradores</button>
+      <button id="reload">Actualizar</button>
+    </div>
+    <div class="bar tabs" id="tabs"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<div id="msg" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = '', who = '', tab = 'pendiente', data = { items: [], stats: {}, mode: {}, faltan: 0 };
+try { who = localStorage.getItem('who') || ''; $('who').value = who; } catch {}
+
+function toast(t) { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 4500); }
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'x-panel-token': token, 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || 'Error ' + res.status);
+  return out;
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'class' ? n.className = v : k.startsWith('on') ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
+  for (const k of kids) n.append(k);
+  return n;
+}
+
+function xLen(t) { let n = 0; for (const ch of t) n += ch.codePointAt(0) > 0xffff ? 2 : 1; return n; }
+
+async function refresh() {
+  data = await api('/api/x/cola');
+  const m = data.mode, s = data.stats;
+  $('mode').innerHTML = '';
+  $('mode').append('X: ', el('b', {}, m.x), ' · Datos: ', el('b', {}, m.datos === 'demo' ? 'DE EJEMPLO' : m.datos), ` · Por generar: ${data.faltan}`,
+    s.evaluados ? ` · Efectividad: ${s.efectividad}% (${s.aciertos}/${s.evaluados})` : '');
+  render();
+}
+
+function render() {
+  const tabs = $('tabs'); tabs.innerHTML = '';
+  for (const [key, name] of [['pendiente', 'Pendientes'], ['publicado', 'Publicados'], ['rechazado', 'Rechazados']]) {
+    const n = data.items.filter(i => i.status === key).length;
+    tabs.append(el('button', { class: tab === key ? 'on' : '', onclick: () => { tab = key; render(); } }, `${name} (${n})`));
+  }
+  const list = $('list'); list.innerHTML = '';
+  const items = data.items.filter(i => i.status === tab);
+  if (!items.length) return list.append(el('div', { class: 'empty' }, tab === 'pendiente' ? 'Nada por aprobar. Genera borradores.' : 'Sin elementos.'));
+  for (const it of items) list.append(card(it));
+}
+
+function card(it) {
+  const c = el('div', { class: 'card' });
+  c.append(el('div', { class: 'meta' }, el('span', {}, it.liga), el('span', {}, it.hora), el('span', {}, 'Datos: ' + it.source)));
+  c.append(el('div', { class: 'match' }, it.partido));
+  c.append(el('div', { class: 'pick' }, 'Lectura de los datos: ', el('b', {}, it.pick), it.prob != null ? ` (${it.prob}%)` : ''));
+
+  if (it.status === 'pendiente') {
+    const ta = el('textarea', { 'aria-label': 'Texto del post' }); ta.value = it.text;
+    const count = el('div', { class: 'count' });
+    const upd = () => { const n = xLen(ta.value); count.textContent = `${n}/280`; count.className = 'count' + (n > 280 ? ' over' : ''); };
+    ta.addEventListener('input', upd); upd();
+    c.append(ta, count);
+    for (const b of it.issues?.blocking || []) c.append(el('div', { class: 'issue block' }, 'Bloqueo: ' + b));
+    for (const w of it.issues?.warnings || []) c.append(el('div', { class: 'issue warn' }, 'Ojo: ' + w));
+    const act = async (action, extra = {}) => {
+      try {
+        if (ta.value.trim() !== it.text) await api('/api/x/item', { id: it.id, action: 'edit', text: ta.value, by: who });
+        if (action !== 'edit') await api('/api/x/item', { id: it.id, action, by: who, ...extra });
+        toast(action === 'approve' ? (data.mode.x === 'real' ? 'Publicado en X.' : 'Aprobado (publicación simulada).') : action === 'reject' ? 'Rechazado.' : 'Guardado.');
+      } catch (e) { toast(e.message); }
+      refresh();
+    };
+    c.append(el('div', { class: 'bar' },
+      el('button', { class: 'primary', onclick: () => act('approve') }, 'Aprobar y publicar'),
+      el('button', { onclick: () => act('edit') }, 'Guardar cambios'),
+      el('button', { class: 'danger', onclick: () => act('reject') }, 'Rechazar')));
+  } else {
+    c.append(el('div', { class: 'posted' }, it.text));
+    if (it.status === 'publicado') {
+      c.append(el('div', { class: 'meta' }, el('span', {}, `Aprobó: ${it.approvedBy}`), el('span', {}, it.simulated ? 'Simulado (sin claves de X)' : 'ID ' + it.tweetId)));
+      const setR = async r => { try { await api('/api/x/item', { id: it.id, action: 'result', result: r }); } catch (e) { toast(e.message); } refresh(); };
+      const bar = el('div', { class: 'bar' });
+      if (it.result) bar.append(el('span', { class: 'tag ' + (it.result === 'acierto' ? 'ok' : it.result === 'fallo' ? 'bad' : '') }, it.result));
+      bar.append(el('button', { onclick: () => setR('acierto') }, 'Acertó'), el('button', { onclick: () => setR('fallo') }, 'Falló'), el('button', { onclick: () => setR('nulo') }, 'Nulo'));
+      c.append(bar);
+    }
+  }
+  return c;
+}
+
+$('enter').onclick = async () => {
+  token = $('tok').value.trim(); who = $('who').value.trim();
+  if (!token || !who) return toast('Escribe la clave y tu nombre.');
+  try { await refresh(); try { localStorage.setItem('who', who); } catch {} $('login').hidden = true; $('app').hidden = false; }
+  catch (e) { toast(e.message); }
+};
+$('reload').onclick = () => refresh().catch(e => toast(e.message));
+$('gen').onclick = async () => {
+  $('gen').disabled = true; $('gen').textContent = 'Generando…';
+  let n = 0;
+  try {
+    // Un borrador por llamada (cada uno pasa por la IA); se repite hasta que no falten.
+    for (let i = 0; i < 12; i++) { const r = await api('/api/x/generar', {}); n += r.created; if (!r.created || !r.faltan) break; }
+    toast(`Borradores nuevos: ${n}`);
+  } catch (e) { toast((n ? `Nuevos: ${n}. ` : '') + e.message); }
+  await refresh().catch(() => {});
+  $('gen').disabled = false; $('gen').textContent = 'Generar borradores';
+};
+</script>
+</body>
+</html>
