@@ -52,6 +52,23 @@ Todo pasa por una caché en Netlify Blobs: temporada 24 h, partidos 30 min (5 mi
 
 Los retos de lagartijas son por no saber datos o dormirse, nunca por no apostar, no depositar o no activar el bono. Las burlas de X son a jugadas y marcadores, nunca a personas ni aficiones.
 
+## BETO publica en X (real, con aprobación)
+
+Panel: `/x-panel.html`. BETO redacta el pronóstico de cada partido próximo, el texto pasa por los candados y queda en cola; **solo sale a X cuando una persona lo aprueba** con su nombre. No existe publicación automática.
+
+| Variable (Netlify) | Para qué |
+|---|---|
+| `BETO_PANEL_TOKEN` | Clave del panel. Sin ella `/api/x/*` responde 503 |
+| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | Cuenta de X que publica (app con permiso de lectura y escritura; el Access Token se genera dentro de esa cuenta). Sin las cuatro, la publicación es simulada |
+| `BETO_X_DISCLAIMER` | Aviso legal al final de cada post. Default `+18. Juega responsablemente.` |
+| `BETO_SEGOB_PERMIT` | Texto del permiso, si legal lo pide en cada post |
+
+Candados (`src/server/xValidate.ts`): máximo 280 caracteres, aviso legal obligatorio, sin lenguaje que prometa resultado, **sin momios** (los de BETO son simulados) y aviso si lleva enlace (X cobra más caro el post con URL). No se publica un partido que ya empezó ni, en modo real, uno generado con datos de ejemplo.
+
+- `netlify/functions/x.ts` — `GET /api/x/cola`, `POST /api/x/generar` (un borrador por llamada), `POST /api/x/item` (editar, rechazar, aprobar y publicar, marcar acierto o fallo).
+- `src/server/xQueue.ts` — cola en Netlify Blobs (`beto-x`). `src/server/xPublish.ts` — publicación con OAuth 1.0a.
+- En "Publicados" se marca si el pick acertó; el encabezado muestra la efectividad acumulada.
+
 ## Cómo está armado
 
 - `src/beto/data.ts` — tipos, `Dataset`, datos de ejemplo (`DEMO`), juegos y secciones de bigbola.mx, momios simulados y frases.
