@@ -8,6 +8,7 @@
 // falla o se acaba la cuota, se sirve lo último guardado; si no hay nada, el DEMO.
 import { getStore } from '@netlify/blobs';
 import { DEMO, norm, type Dataset, type Match, type MatchStats, type Player } from '../beto/data';
+import { porNombre } from './pronosticos/equipos';
 
 const BASE = 'https://v3.football.api-sports.io';
 const LEAGUE = Number(process.env.BETO_LEAGUE_ID || 262); // 262 = Liga MX
@@ -30,14 +31,14 @@ const FINISHED = new Set(['FT', 'AET', 'PEN']);
 class ApiFootballError extends Error {}
 
 /** Clave de API-Sports. Acepta API_FOOTBALL_KEY o API_FOOTBALL (como quedó en Netlify). */
-const apiKey = () => (process.env.API_FOOTBALL_KEY || process.env.API_FOOTBALL || '').trim();
+export const apiKey = () => (process.env.API_FOOTBALL_KEY || process.env.API_FOOTBALL || '').trim();
 
 // ---------- HTTP ----------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Json = any;
 
-async function af(path: string, params: Record<string, string | number>): Promise<Json[]> {
+export async function af(path: string, params: Record<string, string | number>): Promise<Json[]> {
   const key = apiKey();
   if (!key) throw new ApiFootballError('Falta la variable API_FOOTBALL_KEY');
   const url = new URL(path, BASE);
@@ -126,7 +127,7 @@ const ALIASES: Record<string, string[]> = {
 };
 const STOP = new Set(['club', 'fc', 'cf', 'de', 'del', 'la', 'el', 'futbol', 'deportivo', 'city', 'angeles']);
 
-export const shortName = (name: string) => SHORT[norm(name)] ?? name;
+export const shortName = (name: string) => SHORT[norm(name)] ?? porNombre(name)?.nombre ?? name;
 
 export function teamKeys(raw: string): string[] {
   const short = shortName(raw);

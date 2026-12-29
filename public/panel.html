@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de pronósticos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
+<style>
+  :root { --noche:#06122E; --panel:#0D1F4A; --hondo:#081736; --linea:#29407A; --hielo:#EEF3FA; --gris:#A9B8D8; --azul:#3F7BFF; --empate:#7486AD; --visita:#FFB020; --cancha:#1EE3A0; --falla:#FF9A9A; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--noche); color:var(--hielo); font:16px/1.5 Figtree, system-ui, sans-serif; }
+  .ancho { max-width:780px; margin:0 auto; padding:0 16px; }
+  h1 { font-size:26px; line-height:1.15; font-weight:900; margin:0; }
+  h2 { font-size:22px; line-height:1.2; font-weight:900; margin:0; overflow-wrap:anywhere; }
+  button, .boton { font:inherit; font-weight:700; border:1px solid var(--linea); background:transparent; color:var(--hielo); border-radius:12px; padding:9px 16px; min-height:44px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+  button:hover:not(:disabled), .boton:hover { border-color:var(--gris); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid var(--cancha); outline-offset:2px; }
+  button.fuerte { background:var(--cancha); border-color:var(--cancha); color:#04231A; font-weight:800; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input[type=text], input[type=password], textarea { font:inherit; width:100%; background:var(--hondo); color:var(--hielo); border:1px solid var(--linea); border-radius:12px; padding:11px 13px; }
+  textarea { min-height:210px; resize:vertical; }
+  label.campo { display:block; font-weight:600; margin:16px 0 6px; }
+  .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .gris { color:var(--gris); } .chico { font-size:14px; }
+  #entrada { max-width:400px; margin:12vh auto; padding:0 20px; }
+  header { padding:26px 0 18px; }
+  #estado { margin:10px 0 0; color:var(--gris); }
+  #estado strong { color:var(--hielo); }
+  .modo { border-radius:14px; padding:12px 16px; margin:16px 0; background:#3A2A08; color:#FFE1A3; }
+  .modo.real { background:#0A3A2C; color:#B9F7DF; }
+  details { border-top:1px solid var(--linea); border-bottom:1px solid var(--linea); margin:18px 0; }
+  summary { cursor:pointer; padding:13px 0; font-weight:700; }
+  .redes { list-style:none; margin:0 0 14px; padding:0; }
+  .redes li { padding:7px 0; display:grid; grid-template-columns:minmax(130px, 1fr) 2fr; gap:12px; }
+  .redes code { font-size:13px; overflow-wrap:anywhere; }
+  .ok { color:var(--cancha); } .mal { color:var(--falla); }
+  .solapas { display:flex; gap:4px; border-bottom:1px solid var(--linea); margin:22px 0 18px; overflow-x:auto; }
+  .solapas button { border:0; border-radius:0; border-bottom:3px solid transparent; color:var(--gris); white-space:nowrap; padding:9px 12px; }
+  .solapas button[aria-selected=true] { color:var(--hielo); border-color:var(--cancha); }
+  .juego { background:var(--panel); border-radius:18px; padding:20px; margin-bottom:16px; }
+  .cab { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 14px; color:var(--gris); font-size:15px; margin-bottom:6px; }
+  .barra { display:flex; gap:4px; height:12px; margin:14px 0 6px; } .barra i { border-radius:4px; min-width:3px; }
+  .barra i:nth-child(1) { background:var(--azul); } .barra i:nth-child(2) { background:var(--empate); } .barra i:nth-child(3) { background:var(--visita); }
+  .leyenda { display:flex; justify-content:space-between; gap:10px; color:var(--gris); font-size:15px; } .leyenda b { color:var(--hielo); }
+  .pick { font-size:18px; font-weight:800; margin:12px 0 0; }
+  .textos { margin-top:18px; }
+  .textos .fila button[aria-pressed=true] { background:var(--hielo); color:var(--noche); border-color:var(--hielo); }
+  .cuenta { display:flex; justify-content:space-between; color:var(--gris); font-size:14px; margin:6px 2px 0; }
+  .nota { border-radius:12px; padding:9px 13px; margin:8px 0 0; font-size:15px; background:#33280E; color:#FFE1A3; }
+  .nota.freno { background:#451C22; color:#FFC9C9; }
+  .salida { display:grid; grid-template-columns:1fr 150px; gap:20px; margin-top:20px; padding-top:18px; border-top:1px solid var(--linea); }
+  .salida img { width:150px; border-radius:10px; display:block; background:var(--hondo); aspect-ratio:4/5; }
+  .opcion { display:flex; gap:10px; align-items:flex-start; padding:7px 0; min-height:40px; }
+  .opcion input { width:20px; height:20px; margin:2px 0 0; accent-color:var(--cancha); flex:none; }
+  .envios { list-style:none; padding:0; margin:14px 0 0; } .envios li { padding:9px 0; border-top:1px solid var(--linea); }
+  .acciones { margin-top:18px; }
+  .vacio { color:var(--gris); border:1px dashed var(--linea); border-radius:18px; padding:28px 20px; text-align:center; }
+  table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:8px 0; border-top:1px solid var(--linea); } th { color:var(--gris); font-weight:600; border:0; } td:nth-child(n+2), th:nth-child(n+2) { text-align:right; font-variant-numeric:tabular-nums; }
+  #aviso { position:fixed; left:16px; right:16px; bottom:16px; max-width:748px; margin:0 auto; background:var(--hielo); color:var(--noche); font-weight:600; border-radius:14px; padding:14px 18px; z-index:5; }
+  a { color:#9DBDFF; }
+  @media (max-width:560px) { .salida { grid-template-columns:1fr; } .redes li { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<form id="entrada">
+  <h1>Panel de pronósticos</h1>
+  <label class="campo" for="clave">Clave del panel</label>
+  <input id="clave" type="password" autocomplete="current-password" required>
+  <label class="campo" for="quien">Tu nombre</label>
+  <input id="quien" type="text" autocomplete="name" required maxlength="60">
+  <p class="gris chico">Queda registrado en cada aprobación.</p>
+  <button class="fuerte" id="entrar">Entrar</button>
+</form>
+
+<div class="ancho" id="panel" hidden>
+  <header>
+    <h1>Panel de pronósticos</h1>
+    <p id="estado"></p>
+  </header>
+  <div class="modo" id="modo"></div>
+  <div class="fila">
+    <button class="fuerte" id="generar">Crear borradores</button>
+    <button id="calificar">Calificar partidos</button>
+    <button id="actualizar">Actualizar</button>
+    <a class="boton" href="/pronosticos.html" target="_blank" rel="noopener">Ver la página pública</a>
+  </div>
+  <details><summary id="tituloRedes">Redes</summary><ul class="redes" id="redes"></ul></details>
+  <details><summary id="tituloMedida">Efectividad</summary><div id="medida"></div></details>
+  <div class="solapas" role="tablist" id="solapas"></div>
+  <main id="lista" style="padding-bottom:100px"></main>
+</div>
+<div id="aviso" role="status" hidden></div>
+
+<script type="module">
+import { tarjeta } from '/tarjeta.js';
+
+const $ = id => document.getElementById(id);
+let clave = '', quien = '', solapa = 'pendiente', d = null, ocupado = false;
+const tipoDe = {}, borradores = {}, elegidas = {}, imagenes = {};
+try { $('quien').value = localStorage.getItem('pron-quien') || ''; } catch { /* sin almacenamiento */ }
+
+function el(tag, at = {}, ...hijos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(at)) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (typeof v === 'boolean') n[k] = v;
+    else if (v != null) n.setAttribute(k, v);
+  }
+  n.append(...hijos.flat().filter(x => x != null && x !== ''));
+  return n;
+}
+function avisar(t) {
+  $('aviso').textContent = t; $('aviso').hidden = false;
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => { $('aviso').hidden = true; }, 6000);
+}
+async function api(ruta, cuerpo) {
+  const r = await fetch('/api/pron/' + ruta, {
+    method: ruta === 'cola' ? 'GET' : 'POST', headers: { 'x-panel-token': clave, 'content-type': 'application/json' },
+    body: ruta === 'cola' ? undefined : JSON.stringify(cuerpo ?? {}),
+  });
+  const o = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(o.error || (r.status === 429 ? 'Demasiados intentos. Espera un minuto.' : `El panel respondió ${r.status}.`));
+  return o;
+}
+/** Una acción a la vez; pase lo que pase, vuelve a leer el estado real. */
+async function hacer(fn) {
+  if (ocupado) return;
+  ocupado = true; document.body.style.cursor = 'progress'; pintar();
+  let msg;
+  try { msg = await fn(); } catch (e) { msg = e.message; }
+  try { d = await api('cola'); } catch (e) { msg = [msg, e.message].filter(Boolean).join(' '); }
+  ocupado = false; document.body.style.cursor = ''; pintar();
+  if (msg) avisar(msg);
+}
+const accion = (it, accion, extra = {}) => api('item', { id: it.id, rev: it.rev, por: quien, accion, ...extra });
+const copiar = async t => { try { await navigator.clipboard.writeText(t); avisar('Texto copiado.'); } catch { avisar('Tu navegador no dejó copiar. Selecciona el texto a mano.'); } };
+
+const real = () => d.estado.modo === 'real';
+const grupo = i => i.estado === 'rechazado' ? 'rechazado' : Object.values(i.envios).some(e => ['publicado', 'dudoso', 'enviando'].includes(e.estado)) || i.calificado ? 'publicado' : i.vencido ? 'vencido' : 'pendiente';
+
+function pintar() {
+  if (!d) return;
+  const s = d.estado;
+  $('estado').replaceChildren(`${quien} · Voz `, el('strong', {}, s.voz === 'bigbola' ? 'Big Bola' : 'independiente'), ' · Datos ', el('strong', {}, s.momios ? 'momios del mercado y modelo propio' : 'modelo propio'), ' · Textos ', el('strong', {}, s.ia ? 'con IA' : 'de plantilla'));
+  $('modo').className = 'modo' + (real() ? ' real' : '');
+  $('modo').textContent = real() ? 'Modo real: lo que apruebes se publica en las redes que marques.' : 'Modo prueba: nada sale a ninguna red. Para publicar de verdad, pon PRON_MODO=real en Netlify.';
+  for (const b of ['generar', 'calificar', 'actualizar']) $(b).disabled = ocupado;
+  $('generar').textContent = ocupado ? 'Trabajando…' : 'Crear borradores';
+  $('calificar').textContent = `Calificar partidos${d.porCalificar ? ` (${d.porCalificar})` : ''}`;
+
+  $('tituloRedes').textContent = `Redes: ${d.canales.filter(c => c.conectado).length} de ${d.canales.length} conectadas`;
+  $('redes').replaceChildren(...d.canales.map(c => el('li', {}, el('span', {}, c.nombre), c.conectado ? el('span', { class: 'ok' }, 'Conectada') : el('span', { class: 'gris' }, 'Falta en Netlify: ', el('code', {}, c.faltan.join(', '))))));
+
+  const r = d.resumen, m = r.todos;
+  $('tituloMedida').textContent = m.n ? `Efectividad: ${m.aciertos} de ${m.n}${m.n >= r.minimo ? ` (${m.porcentaje}%)` : ''}` : 'Efectividad: aún no hay partidos calificados';
+  $('medida').replaceChildren(...(r.brier.length ? [
+    el('p', { class: 'gris' }, m.n < r.minimo ? `Con menos de ${r.minimo} partidos el porcentaje todavía no dice nada. Cuenta todos los pronósticos, también los que no publicaste.` : 'Cuenta todos los pronósticos, también los que no publicaste.'),
+    el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Fuente'), el('th', {}, 'Partidos'), el('th', {}, 'Error (menos es mejor)'))),
+      el('tbody', {}, r.brier.map(b => el('tr', {}, el('td', {}, b.fuente), el('td', {}, String(b.n)), el('td', {}, b.valor.toFixed(3)))))),
+    el('p', { class: 'gris chico' }, 'Repartir las tres opciones por igual da 0.667.')] : [el('p', { class: 'gris' }, 'Se llena solo cuando terminen los primeros partidos.')]));
+
+  const nombres = { pendiente: 'Por aprobar', publicado: 'Publicados', vencido: 'Sin publicar', rechazado: 'Rechazados' };
+  $('solapas').replaceChildren(...Object.entries(nombres).map(([k, n]) => el('button', { role: 'tab', type: 'button', 'aria-selected': String(solapa === k), onclick: () => { solapa = k; pintar(); } }, `${n} (${d.items.filter(i => grupo(i) === k).length})`)));
+  let l = d.items.filter(i => grupo(i) === solapa);
+  if (solapa !== 'pendiente') l = l.slice().reverse();
+  $('lista').replaceChildren(...(l.length ? l.map(ficha) : [el('div', { class: 'vacio' }, solapa === 'pendiente' ? 'No hay pronósticos por aprobar. Toca "Crear borradores" para armar los de las próximas dos semanas.' : 'Nada por aquí todavía.')]));
+}
+
+function ficha(it) {
+  const p = it.p, abierta = grupo(it) === 'pendiente' || (grupo(it) === 'publicado' && !it.vencido && !it.calificado && new Date(p.juego.inicio) > new Date());
+  const c = el('article', { class: 'juego' },
+    el('div', { class: 'cab' }, el('span', {}, p.jornada), el('span', {}, `${it.cuando} (centro de México)`)),
+    el('h2', {}, `${p.local} contra ${p.visita}`));
+  const b = el('div', { class: 'barra', 'aria-hidden': 'true' });
+  p.prob.forEach(x => { const t = el('i'); t.style.flex = `${x} 1 0`; b.append(t); });
+  c.append(b, el('div', { class: 'leyenda' }, [p.local, 'Empate', p.visita].map((n, i) => el('span', {}, el('b', {}, p.prob[i] + '%'), ' ' + n))),
+    el('p', { class: 'pick' }, p.pickTexto, el('span', { class: 'gris', style: 'font-weight:500' }, ` · ${{ claro: 'favorito claro', ligero: 'ligera ventaja', parejo: 'partido parejo' }[p.nivel]}`)),
+    el('p', { class: 'gris chico', style: 'margin:4px 0 0' }, p.fuente === 'mercado' ? `Sale de ${p.momios.casas} casas de apuestas reales.` : 'Sale del modelo propio.', p.porFuente.mercado && p.porFuente.modelo ? ` El modelo propio daba ${p.porFuente.modelo.map(x => Math.round(x * 100)).join(', ')}.` : ''));
+  if (it.calificado) c.append(el('p', { class: 'pick' }, it.marcador ? `Quedó ${it.marcador.join(' a ')}. ` : 'Aplazado, no cuenta. ', it.marcador ? el('span', { class: it.acierto ? 'ok' : 'mal' }, it.acierto ? 'Acertó' : 'Falló') : ''));
+  p.avisos.forEach(a => abierta && c.append(el('p', { class: 'nota' }, a)));
+
+  textos(c, it, abierta);
+  envios(c, it);
+  if (abierta) salida(c, it);
+  if (it.estado === 'rechazado') c.append(el('div', { class: 'fila acciones' }, el('span', { class: 'gris' }, `Rechazado por ${it.rechazadoPor}.`),
+    el('button', { type: 'button', disabled: ocupado, onclick: () => hacer(async () => { await accion(it, 'rehacer'); return 'Volvió a "Por aprobar" con datos de hoy.'; }) }, 'Recuperar'),
+    el('button', { type: 'button', disabled: ocupado, onclick: () => hacer(async () => { await accion(it, 'borrar'); return 'Borrado.'; }) }, 'Borrar')));
+  return c;
+}
+
+const salidos = it => Object.values(it.envios).some(e => e.estado !== 'simulado' && e.estado !== 'error');
+const cambios = it => { const b = borradores[it.id]; return !!b && b.rev === it.rev && (b.corto !== it.corto || b.largo !== it.largo); };
+
+function textos(c, it, abierta) {
+  const tipo = tipoDe[it.id] || 'largo', editable = abierta && !salidos(it);
+  // Lo escrito sin guardar se conserva entre actualizaciones, salvo que alguien más haya cambiado el pronóstico.
+  let b = borradores[it.id];
+  if (!b || b.rev !== it.rev) b = borradores[it.id] = { rev: it.rev, corto: it.corto, largo: it.largo };
+  const ver = (t, n) => el('button', { type: 'button', 'aria-pressed': String(tipo === t), onclick: () => { tipoDe[it.id] = t; pintar(); } }, n);
+  const rev = tipo === 'corto' ? it.revCorto : it.revLargo, max = tipo === 'corto' ? 280 : 500;
+  const area = el('textarea', { 'aria-label': tipo === 'corto' ? 'Texto para X' : 'Texto para las demás redes', readOnly: !editable });
+  area.value = b[tipo];
+  const guardar = el('button', { type: 'button', disabled: ocupado || !cambios(it), onclick: () => hacer(async () => { await accion(it, 'editar', { corto: b.corto, largo: b.largo }); return 'Cambios guardados.'; }) }, 'Guardar cambios');
+  const cuenta = el('span', {}, `${rev.n} de ${max} caracteres`);
+  area.addEventListener('input', () => {
+    b[tipo] = area.value; guardar.disabled = !cambios(it);
+    cuenta.textContent = cambios(it) ? 'Guarda para revisar el texto nuevo' : `${rev.n} de ${max} caracteres`;
+    c.dispatchEvent(new Event('cambio'));
+  });
+  if (cambios(it)) cuenta.textContent = 'Guarda para revisar el texto nuevo';
+  c.append(el('div', { class: 'textos' }, el('div', { class: 'fila', style: 'margin-bottom:10px' }, ver('largo', 'Texto para redes'), ver('corto', 'Texto para X')), area,
+    el('div', { class: 'cuenta' }, cuenta, el('span', {}, it.editadoPor ? `Editado por ${it.editadoPor}` : it.autor === 'ia' ? 'Escrito con IA' : 'Plantilla')),
+    rev.bloqueos.map(x => el('p', { class: 'nota freno' }, x)), rev.avisos.map(x => el('p', { class: 'nota' }, x)), abierta && it.notaAutor ? el('p', { class: 'gris chico' }, it.notaAutor) : '',
+    el('div', { class: 'fila', style: 'margin-top:12px' }, editable ? guardar : '',
+      el('button', { type: 'button', onclick: () => copiar(b[tipo]) }, 'Copiar texto'))));
+}
+
+function envios(c, it) {
+  const l = Object.entries(it.envios);
+  if (!l.length) return;
+  const nombre = id => d.canales.find(x => x.id === id)?.nombre || id;
+  const frase = { publicado: 'Publicado', simulado: 'Prueba, no salió', error: 'No salió', dudoso: 'Sin confirmar', enviando: 'Enviando o sin confirmar' };
+  c.append(el('ul', { class: 'envios' }, l.map(([id, e]) => el('li', {}, el('strong', {}, nombre(id) + ': '),
+    el('span', { class: e.estado === 'publicado' ? 'ok' : e.estado === 'simulado' ? 'gris' : 'mal' }, frase[e.estado]), el('span', { class: 'gris' }, ` · ${e.por}`),
+    e.url ? [' · ', el('a', { href: e.url, target: '_blank', rel: 'noopener' }, 'Ver')] : '',
+    e.error ? el('div', { class: 'gris chico' }, e.error) : '',
+    ['dudoso', 'enviando'].includes(e.estado) ? el('div', { class: 'fila', style: 'margin-top:8px' }, el('span', { class: 'chico' }, 'Mira la red y dime:'),
+      el('button', { type: 'button', disabled: ocupado, onclick: () => hacer(async () => { await accion(it, 'confirmar', { canal: id, salio: true }); return 'Quedó como publicado.'; }) }, 'Sí salió'),
+      el('button', { type: 'button', disabled: ocupado, onclick: () => hacer(async () => { await accion(it, 'confirmar', { canal: id, salio: false }); return 'Quedó como no publicado. Ya puedes reintentar.'; }) }, 'No salió')) : ''))));
+}
+
+function salida(c, it) {
+  const libres = d.canales.filter(x => { const e = it.envios[x.id]; return !e || e.estado === 'error' || e.estado === 'simulado'; });
+  if (!libres.length) return;
+  const sel = elegidas[it.id + d.estado.modo] ??= new Set(real() ? [] : libres.map(x => x.id));
+  const freno = x => (x === 'x' ? it.revCorto : it.revLargo).bloqueos.length > 0;
+  const boton = el('button', { class: 'fuerte', type: 'button' });
+  const vivos = () => libres.filter(x => sel.has(x.id) && !(real() && !x.conectado) && !freno(x.id)).map(x => x.id);
+  const estado = () => {
+    const n = vivos().length, sucio = cambios(it);
+    boton.disabled = ocupado || !n || sucio;
+    boton.textContent = sucio ? 'Guarda los cambios primero' : real() ? (n ? `Aprobar y publicar en ${n} ${n === 1 ? 'red' : 'redes'}` : 'Marca al menos una red') : `Aprobar en modo prueba (${n})`;
+  };
+  boton.addEventListener('click', () => {
+    const ids = vivos();
+    if (real() && !confirm(`Se publica ahora en: ${ids.map(i => d.canales.find(x => x.id === i).nombre).join(', ')}. ¿Lo publicas?`)) return;
+    hacer(async () => {
+      const usa = ids.some(i => d.canales.find(x => x.id === i).imagen !== 'no');
+      const o = await accion(it, 'aprobar', { canales: ids, imagen: usa ? await imagen(it) : undefined });
+      delete elegidas[it.id + d.estado.modo];
+      const mal = ids.filter(i => !['publicado', 'simulado'].includes(o.item.envios[i].estado));
+      return mal.length ? `Revisa: ${mal.map(i => d.canales.find(x => x.id === i).nombre).join(', ')} no se confirmó.` : real() ? 'Publicado.' : 'Prueba completa: no salió nada.';
+    });
+  });
+  const foto = el('img', { alt: `Tarjeta del pronóstico ${it.p.local} contra ${it.p.visita}`, width: '150', height: '188' });
+  const bajar = el('a', { class: 'boton', style: 'margin-top:10px', download: `pronostico-${it.id}.jpg`, href: '#' }, 'Bajar imagen');
+  imagen(it).then(u => { foto.src = u; bajar.href = u; }).catch(() => { foto.alt = 'No se pudo armar la imagen'; });
+  c.append(el('div', { class: 'salida' },
+    el('div', {}, libres.map(x => {
+      const apagada = (real() && !x.conectado) || freno(x.id);
+      const caja = el('input', { type: 'checkbox', checked: sel.has(x.id) && !apagada, disabled: apagada || ocupado, onchange: e => { e.target.checked ? sel.add(x.id) : sel.delete(x.id); estado(); } });
+      return el('label', { class: 'opcion' + (apagada ? ' gris' : '') }, caja, el('span', {}, x.nombre, freno(x.id) ? el('span', { class: 'chico' }, ' · corrige el texto') : !x.conectado ? el('span', { class: 'gris chico' }, ' · sin conectar') : ''));
+    })), el('div', {}, foto, bajar)),
+    el('div', { class: 'fila acciones' }, boton,
+      salidos(it) ? '' : el('button', { type: 'button', disabled: ocupado, onclick: () => hacer(async () => { await accion(it, 'rehacer'); return 'Listo, con datos de hoy.'; }) }, 'Rehacer con datos de hoy'),
+      salidos(it) ? '' : el('button', { type: 'button', disabled: ocupado, onclick: () => hacer(async () => { await accion(it, 'rechazar'); return 'Rechazado.'; }) }, 'Rechazar')));
+  c.addEventListener('cambio', estado);
+  estado();
+}
+
+function imagen(it) {
+  const k = `${it.id}-${it.rev}`;
+  return imagenes[k] ??= tarjeta({ local: it.p.local, visita: it.p.visita, jornada: it.p.jornada, cuando: it.cuando, prob: it.p.prob, pickTexto: it.p.pickTexto, nivel: it.p.nivel, nombre: d.estado.nombre, aviso: d.estado.aviso });
+}
+
+$('entrada').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  clave = $('clave').value.trim(); quien = $('quien').value.trim();
+  if (!clave || !quien) return;
+  $('entrar').disabled = true;
+  try {
+    d = await api('cola');
+    try { localStorage.setItem('pron-quien', quien); } catch { /* sin almacenamiento */ }
+    $('clave').value = ''; $('entrada').hidden = true; $('panel').hidden = false; pintar();
+  } catch (e) { avisar(e.message); }
+  $('entrar').disabled = false;
+});
+$('actualizar').addEventListener('click', () => hacer(async () => ''));
+$('calificar').addEventListener('click', () => hacer(async () => { const { calificados: n } = await api('calificar'); return n ? `Califiqué ${n}.` : 'No hay partidos terminados por calificar.'; }));
+$('generar').addEventListener('click', () => hacer(async () => {
+  let total = 0, r;
+  do {
+    r = await api('generar'); total += r.creados;
+    if (r.creados) avisar(`Van ${total}. Faltan ${r.faltan}.`);
+  } while (r.faltan > 0 && r.creados > 0);
+  const n = total ? `Creé ${total} ${total === 1 ? 'borrador' : 'borradores'}.` : r.faltan ? 'No pude crear borradores nuevos.' : 'Ya están todos los partidos de las próximas dos semanas.';
+  return [n, ...r.notas].join(' ');
+}));
+</script>
+</body>
+</html>

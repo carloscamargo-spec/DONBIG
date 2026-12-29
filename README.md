@@ -33,7 +33,7 @@ Servidor (Netlify → Environment variables):
 | `BETO_LIVE_TTL_MIN` | Minutos de caché con partidos en vivo | `5` |
 | `THESPORTSDB_KEY` | Clave de TheSportsDB (respaldo gratis) | `123` (pública) |
 
-Deportes: Liga MX, Premier League, NFL y MLB (estos tres siempre de TheSportsDB). Fuentes de Liga MX, en orden: **API-Football** (si hay clave y el plan da la temporada actual; el plan gratis no la da), **TheSportsDB** (gratis, sin registro: calendario, resultados y tabla; el pronóstico se estima con la tabla) y, si ambas fallan, **datos de ejemplo**.
+Deportes: Liga MX, Premier League, NFL y MLB (estos tres siempre de TheSportsDB). Fuentes de Liga MX, en orden: **API-Football** (si hay clave y el plan da la temporada actual; el plan gratis no la da), **TheSportsDB** (gratis, sin registro: la jornada completa, con el pronóstico de `src/server/pronosticos`) y, si ambas fallan, **datos de ejemplo**.
 
 `/api/partidos` devuelve el Dataset que usa el sitio. Si `source` es `demo`, el campo `notice` explica por qué (falta la clave, plan sin acceso a la temporada, cuota agotada…). La insignia del sitio dice **DATOS REALES** o **DATOS DE EJEMPLO**. Los botones de deporte filtran los partidos.
 
@@ -52,22 +52,54 @@ Todo pasa por una caché en Netlify Blobs: temporada 24 h, partidos 30 min (5 mi
 
 Los retos de lagartijas son por no saber datos o dormirse, nunca por no apostar, no depositar o no activar el bono. Las burlas de X son a jugadas y marcadores, nunca a personas ni aficiones.
 
-## BETO publica en X (real, con aprobación)
+## Pronósticos de Liga MX (reales, con aprobación)
 
-Panel: `/x-panel.html`. BETO redacta el pronóstico de cada partido próximo, el texto pasa por los candados y queda en cola; **solo sale a X cuando una persona lo aprueba** con su nombre. No existe publicación automática.
+Panel: `/panel.html`. Página pública: `/pronosticos.html`. Dos veces al día se arman los borradores de las próximas 72 horas y se califican los partidos terminados. **Nada se publica solo**: una persona aprueba con su nombre el texto exacto que ve y elige las redes.
 
-| Variable (Netlify) | Para qué |
-|---|---|
-| `BETO_PANEL_TOKEN` | Clave del panel. Sin ella `/api/x/*` responde 503 |
-| `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | Cuenta de X que publica (app con permiso de lectura y escritura; el Access Token se genera dentro de esa cuenta). Sin las cuatro, la publicación es simulada |
-| `BETO_X_DISCLAIMER` | Aviso legal al final de cada post. Default `+18. Juega responsablemente.` |
-| `BETO_SEGOB_PERMIT` | Texto del permiso, si legal lo pide en cada post |
+### Encenderlo, en orden
 
-Candados (`src/server/xValidate.ts`): máximo 280 caracteres, aviso legal obligatorio, sin lenguaje que prometa resultado, **sin momios** (los de BETO son simulados) y aviso si lleva enlace (X cobra más caro el post con URL). No se publica un partido que ya empezó ni, en modo real, uno generado con datos de ejemplo.
+| Paso | Variables en Netlify | Qué logra |
+|---|---|---|
+| 1 | `BETO_PANEL_TOKEN` (12 caracteres o más) | Abre el panel. Todo queda en modo prueba |
+| 2 | `ODDS_API_KEY` (the-odds-api.com, gratis hasta 500 créditos al mes) | Pronósticos con momios reales de varias casas |
+| 3 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Canal de Telegram (el bot debe ser administrador del canal) |
+| 4 | `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET` | X. App con permiso de lectura y escritura, y saldo prepagado |
+| 5 | `THREADS_USER_ID`, `THREADS_TOKEN` · `FB_PAGE_ID`, `FB_PAGE_TOKEN` · `IG_USER_ID`, `IG_TOKEN` | Threads, Facebook e Instagram (cuentas profesionales y app de Meta) |
+| 6 | `PRON_MODO=real` | Enciende la publicación. Cualquier otro valor es modo prueba |
 
-- `netlify/functions/x.ts` — `GET /api/x/cola`, `POST /api/x/generar` (un borrador por llamada), `POST /api/x/item` (editar, rechazar, aprobar y publicar, marcar acierto o fallo).
-- `src/server/xQueue.ts` — cola en Netlify Blobs (`beto-x`). `src/server/xPublish.ts` — publicación con OAuth 1.0a.
-- En "Publicados" se marca si el pick acertó; el encabezado muestra la efectividad acumulada.
+WhatsApp y TikTok no tienen conexión aquí: el panel da el texto para copiar y la imagen para bajar. Los tokens de Meta caducan; al vencer, el panel muestra el error de la red y no publica.
+
+| Ajuste | Para qué | Default |
+|---|---|---|
+| `PRON_VOZ` | `independiente` (no nombra marcas) o `bigbola` (exige `BETO_SEGOB_PERMIT`) | `independiente` |
+| `PRON_NOMBRE` | Nombre del asesor en textos e imagen | `Don Big` |
+| `PRON_MOMIOS` | `no` quita del texto el momio de mercado | se muestra |
+| `BETO_X_DISCLAIMER` | Aviso legal de cada publicación | `+18. Es una opinión, no una garantía. Juega responsablemente.` |
+| `BETO_SEGOB_PERMIT` | Número de permiso, obligatorio en voz Big Bola | — |
+| `META_GRAPH_VERSION`, `IG_API_HOST` | Versión y servidor de la API de Meta | `v26.0`, `graph.instagram.com` |
+
+### De dónde sale cada número
+
+1. **Mercado**: promedio de al menos 3 casas en The Odds API, sin su margen. Es la fuente principal cuando hay clave.
+2. **Modelo propio** (`modelo.ts`): goles esperados con los resultados de Liga MX desde julio de 2025, más los que trae TheSportsDB. Es el respaldo.
+3. **API-Football**: su predicción se guarda para comparar, si el plan incluye la temporada.
+
+`npm run backtest` mide el modelo con partidos que no conocía. En el Apertura 2026 (144 partidos) acertó 41.7%; elegir siempre al local acertaba 37.5% y la estimación anterior del sitio 35.6%. Es una ventaja pequeña: no la anuncies como certeza. La efectividad pública aparece como porcentaje solo a partir de 30 partidos y cuenta los fallos.
+
+### Candados
+
+- Cada cambio sube la revisión. Si alguien más tocó el pronóstico, aprobar falla en vez de publicar otra cosa.
+- La red se aparta en el almacén antes de llamar a su API: dos clics o dos personas no publican dos veces.
+- Si una red no contesta, el envío queda "sin confirmar" y no se repite hasta que alguien mire y lo diga.
+- Se comprueba el partido justo antes de publicar: si empezó, cambió de hora o no aparece, no sale.
+- El texto se bloquea si promete resultado, pasa del límite, trae un momio que no es el real o le falta el aviso. Si la IA escribe un número que no está en los datos, se usa la plantilla.
+
+### Archivos
+
+- `src/server/pronosticos/` — `calendario` (TheSportsDB), `momios` (The Odds API), `modelo`, `historia`, `pronostico`, `redaccion`, `validar`, `canales`, `almacen`, `flujo`, `evaluar`, `ajustes`.
+- `netlify/functions/pronosticos.ts` (panel), `pronosticos-publicos.ts` (página e imagen), `pronosticos-diario.ts` (tarea programada).
+- `public/panel.html`, `public/pronosticos.html`, `public/tarjeta.js` (imagen de 1080 × 1350).
+- `npm test` corre las pruebas con la red simulada; no publica nada.
 
 ## Cómo está armado
 
@@ -86,6 +118,6 @@ Candados (`src/server/xValidate.ts`): máximo 280 caracteres, aviso legal obliga
 
 ## Pendiente antes de producción
 
-- Partidos de Liga MX ya son reales (API-Football). Los momios son simulados a partir del pronóstico; bono, promos, pagos y juegos vienen de bigbola.mx pero escritos a mano (no se sincronizan solos). Para producción, usar el proveedor con licencia de Big Bola.
-- Limitar tasa por usuario en `/api/beto` y verificar mayoría de edad / sesión.
+- Partidos y pronósticos de Liga MX ya son reales. En el chat, los momios siguen simulados a partir del pronóstico; bono, promos, pagos y juegos vienen de bigbola.mx pero escritos a mano (no se sincronizan solos). Para producción, usar el proveedor con licencia de Big Bola.
+- `/api/beto` ya limita a 20 mensajes por minuto por conexión. Falta verificar mayoría de edad / sesión.
 - `project/` conserva el paquete original de Claude Design como referencia.

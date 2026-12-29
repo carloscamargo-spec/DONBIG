@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronósticos de la Liga MX</title>
+<meta name="description" content="Pronósticos de la Liga MX con probabilidades y con el historial completo de aciertos y fallos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
+<style>
+  :root { --noche:#06122E; --panel:#0D1F4A; --linea:#1D3265; --hielo:#EEF3FA; --gris:#A9B8D8; --local:#3F7BFF; --empate:#7486AD; --visita:#FFB020; --cancha:#1EE3A0; --falla:#FF8A8A; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--noche); color:var(--hielo); font:17px/1.5 Figtree, system-ui, sans-serif; }
+  .ancho { max-width:760px; margin:0 auto; padding:0 20px; }
+  header { padding:44px 0 28px; }
+  h1 { font-size:clamp(34px, 8vw, 54px); line-height:1.04; font-weight:900; margin:0 0 12px; letter-spacing:-.02em; text-wrap:balance; }
+  header p { margin:0; color:var(--gris); max-width:56ch; }
+  h2 { font-size:22px; font-weight:800; margin:44px 0 14px; }
+  .juego { background:var(--panel); border-radius:18px; padding:20px; margin-bottom:14px; }
+  .juego .cab { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--gris); font-size:15px; }
+  .juego h3 { font-size:25px; line-height:1.15; font-weight:900; margin:8px 0 14px; overflow-wrap:anywhere; }
+  .barra { display:flex; gap:4px; height:14px; margin-bottom:8px; }
+  .barra i { border-radius:4px; min-width:3px; }
+  .barra i:nth-child(1), .p1 b { background:var(--local); } .barra i:nth-child(2), .p2 b { background:var(--empate); } .barra i:nth-child(3), .p3 b { background:var(--visita); }
+  .probs { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; font-size:15px; color:var(--gris); }
+  .probs strong { display:block; font-size:22px; color:var(--hielo); font-variant-numeric:tabular-nums; }
+  .probs b { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+  .probs div:nth-child(3) { text-align:right; } .probs div:nth-child(2) { text-align:center; }
+  .pick { margin:16px 0 0; font-weight:800; font-size:19px; }
+  .pick span { font-weight:500; color:var(--gris); font-size:16px; }
+  .vacio { border:1px dashed var(--linea); border-radius:18px; padding:26px 20px; color:var(--gris); }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  td, th { text-align:left; padding:12px 10px 12px 0; border-top:1px solid var(--linea); vertical-align:top; }
+  th { border-top:0; color:var(--gris); font-weight:600; font-size:14px; }
+  td:last-child, th:last-child { text-align:right; padding-right:0; font-weight:700; }
+  td small { display:block; color:var(--gris); font-size:14px; }
+  .si { color:var(--cancha); } .no { color:var(--falla); } .nulo { color:var(--gris); }
+  .medida { color:var(--gris); margin:0 0 14px; } .medida strong { color:var(--hielo); }
+  footer { border-top:1px solid var(--linea); margin-top:52px; padding:24px 0 48px; color:var(--gris); font-size:15px; }
+</style>
+</head>
+<body>
+<div class="ancho">
+  <header>
+    <h1 id="titulo">Pronósticos de la Liga MX</h1>
+    <p>Cada partido con su probabilidad antes del silbatazo. Al terminar se califica solo, y aquí quedan los aciertos y también los fallos.</p>
+  </header>
+  <main>
+    <h2>Próximos partidos</h2>
+    <div id="proximos" aria-live="polite"><div class="vacio">Cargando pronósticos…</div></div>
+    <section id="hist" hidden>
+      <h2>Cómo nos ha ido</h2>
+      <p class="medida" id="medida"></p>
+      <table><thead><tr><th>Partido</th><th>Pronóstico</th><th>Resultado</th></tr></thead><tbody id="filas"></tbody></table>
+    </section>
+  </main>
+  <footer id="aviso">+18. Es una opinión, no una garantía. Juega responsablemente.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, at = {}, ...hijos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(at)) n.setAttribute(k, v);
+  n.append(...hijos);
+  return n;
+}
+const NIVEL = { claro: 'favorito claro', ligero: 'ligera ventaja', parejo: 'partido parejo' };
+
+function juego(j) {
+  const barra = el('div', { class: 'barra', 'aria-hidden': 'true' });
+  const probs = el('div', { class: 'probs' });
+  [j.local, 'Empate', j.visita].forEach((n, i) => {
+    const t = el('i'); t.style.flex = `${j.prob[i]} 1 0`; barra.append(t);
+    probs.append(el('div', { class: 'p' + (i + 1) }, el('strong', {}, j.prob[i] + '%'), el('b'), n));
+  });
+  return el('article', { class: 'juego' },
+    el('div', { class: 'cab' }, el('span', {}, j.jornada), el('span', {}, j.cuando + ' (centro de México)')),
+    el('h3', {}, `${j.local} contra ${j.visita}`), barra, probs,
+    el('p', { class: 'pick' }, j.pick, el('span', {}, ' · ' + (NIVEL[j.nivel] || ''))));
+}
+
+function pinta(d) {
+  document.title = `Pronósticos de la Liga MX · ${d.nombre}`;
+  $('titulo').textContent = `Los pronósticos de ${d.nombre}`;
+  $('aviso').textContent = d.aviso;
+  $('proximos').replaceChildren(...(d.proximos.length ? d.proximos.map(juego)
+    : [el('div', { class: 'vacio' }, 'Todavía no hay pronósticos publicados para la próxima jornada. Aparecen aquí unos días antes de cada partido.')]));
+  if (!d.historial.length) return;
+  $('hist').hidden = false;
+  const e = d.efectividad;
+  $('medida').replaceChildren(...(e.porcentaje === null
+    ? [el('strong', {}, `${e.aciertos} de ${e.n}`), ` pronósticos acertados. Con menos de ${e.minimo} partidos todavía no publicamos un porcentaje.`]
+    : [el('strong', {}, `${e.porcentaje}% de aciertos`), ` en ${e.n} pronósticos publicados.`]));
+  $('filas').replaceChildren(...d.historial.map(j => {
+    const [cls, txt] = j.acierto === null || j.acierto === undefined ? ['nulo', 'Nulo'] : j.acierto ? ['si', 'Acertó'] : ['no', 'Falló'];
+    return el('tr', {}, el('td', {}, `${j.local} contra ${j.visita}`, el('small', {}, j.jornada)),
+      el('td', {}, j.pick, el('small', {}, `${Math.max(...j.prob)}%`)),
+      el('td', { class: cls }, txt, el('small', {}, j.marcador ? j.marcador.join(' a ') : 'Aplazado')));
+  }));
+}
+
+fetch('/api/pronosticos').then(r => { if (!r.ok) throw 0; return r.json(); }).then(pinta)
+  .catch(() => $('proximos').replaceChildren(el('div', { class: 'vacio' }, 'No pudimos cargar los pronósticos. Vuelve a abrir la página en unos minutos.')));
+</script>
+</body>
+</html>

@@ -235,4 +235,11 @@ export default async (req: Request) => {
   }
 };
 
-export const config: Config = { path: '/api/beto' };
+export const config: Config = {
+  path: '/api/beto',
+  // Cada respuesta gasta la clave de IA: sin esto, cualquiera podía llamarla sin límite.
+  rateLimit: {
+    // @ts-ignore windowLimit existe en Netlify, pero falta en los tipos de @netlify/functions 2.8
+    windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'],
+  },
+};

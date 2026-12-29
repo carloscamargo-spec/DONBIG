@@ -3,10 +3,12 @@
 // Trae calendario, resultados y tabla de:
 //  - Liga MX (respaldo cuando API-Football no da la temporada actual en su plan gratis)
 //  - Premier League, NFL y MLB (referencias de otros deportes para BETO).
-// No trae pronósticos ni jugadores, así que la probabilidad se ESTIMA con la tabla
-// (rendimiento por partido + ventaja de local). Es orientativa y alimenta los momios simulados.
+// En Liga MX la probabilidad es la misma del panel de pronósticos (src/server/pronosticos).
+// En las otras ligas se ESTIMA con la tabla (rendimiento por partido + ventaja de local).
 import type { Dataset, Match, MatchStats, Sport } from '../beto/data';
 import { HOUR, MIN, cached, form, kickoff, shortName, teamKeys, type Json } from './apiFootball';
+import { pronosticos, type Pronostico } from './pronosticos/pronostico';
+import { razon } from './pronosticos/redaccion';
 
 const KEY = process.env.THESPORTSDB_KEY || '123';
 const BASE = `https://www.thesportsdb.com/api/v1/json/${KEY}/`;
@@ -170,9 +172,30 @@ async function leagueData(lg: League): Promise<{ matches: Match[]; stats: Record
   return { matches, stats };
 }
 
-/** Liga MX desde TheSportsDB (respaldo de API-Football). */
+function deJornada(p: Pronostico): { match: Match; stats: MatchStats } {
+  const m: Match = {
+    id: 'tsdb-' + p.juego.id, deporte: 'futbol', liga: `${LIGA_MX.name} · ${p.jornada}`, local: p.local, visita: p.visita,
+    hora: kickoff(p.juego.inicio), formaLocal: p.formaLocal, formaVisita: p.formaVisita, prob: p.prob,
+    dato: razon(p) || p.datos[0] || `Partido de Liga MX, ${p.jornada.toLowerCase()}.`, keys: [...teamKeys(p.local), ...teamKeys(p.visita)],
+  };
+  const pos: [string, string][] = [[`Gana ${p.local}`, p.prob[0] + '%'], ['Empate', p.prob[1] + '%'], [`Gana ${p.visita}`, p.prob[2] + '%']];
+  if (p.golesEsperados) pos.push(['Más de 2.5 goles', p.mas25 + '%'], ['Ambos anotan', p.ambosAnotan + '%']);
+  const g = p.goles5;
+  const rows: [string, number, number][] = g ? [['Goles a favor, últimos 5', g.local[0], g.visita[0]], ['Goles en contra, últimos 5', g.local[1], g.visita[1]]] : [];
+  return { match: m, stats: { rows, pos } };
+}
+
+/** Liga MX desde TheSportsDB (respaldo de API-Football), con la jornada completa y sus pronósticos. */
 export async function theSportsDbDataset(): Promise<Dataset> {
-  const { matches, stats } = await leagueData(LIGA_MX);
+  const [base, lote] = await Promise.allSettled([leagueData(LIGA_MX), pronosticos(24 * 14)]);
+  if (lote.status === 'rejected') console.error('Pronósticos de Liga MX:', (lote.reason as Error).message);
+  const jornada = lote.status === 'fulfilled' ? lote.value.lista.slice(0, 9).map(deJornada) : [];
+  if (base.status === 'rejected' && !jornada.length) throw base.reason;
+  const { matches: otros, stats } = base.status === 'fulfilled' ? base.value : { matches: [] as Match[], stats: {} as Record<string, MatchStats> };
+  // Con la jornada completa, de la consulta básica solo hacen falta los que están en vivo o ya terminaron.
+  const resto = jornada.length ? otros.filter(m => m.marcador || m.finished) : otros;
+  for (const j of jornada) stats[j.match.id] = j.stats;
+  const matches = [...resto.filter(m => m.marcador), ...jornada.map(j => j.match), ...resto.filter(m => !m.marcador)];
   return { source: 'thesportsdb', updatedAt: new Date().toISOString(), matches, players: {}, stats };
 }
 

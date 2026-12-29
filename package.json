@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test": "node --import ./tests/resolver.mjs --test tests/*.test.ts",
+    "backtest": "node --import ./tests/resolver.mjs scripts/backtest.ts"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.4",
