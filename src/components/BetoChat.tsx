@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { MODES } from '../beto/data';
-import { AVATAR_BASE, AVATAR_POINT } from '../beto/poses';
+import { AVATAR_BASE } from '../beto/poses';
 import type { BetoApi } from '../beto/useBeto';
 import { BetoFigure } from './BetoFigure';
 import { MessageCard } from './MessageCard';
@@ -41,7 +41,7 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
   return (
     <div className="chat">
       <div className="chat__header">
-        <BetoFigure {...figProps} wrap={{ position: 'absolute', right: 44, bottom: -89, width: 466 }} title="Pícale a BETO" onClick={beto.pokeBeto} />
+        <BetoFigure {...figProps} wrap={{ position: 'absolute', right: 44, bottom: -72, width: 466 }} title="Pícale a BETO" onClick={beto.pokeBeto} />
         <button className="chat__min" onClick={beto.close} aria-label="Minimizar">–</button>
         <div className="chat__header-fade" />
       </div>
@@ -56,7 +56,7 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
           const mode = m.mode ? MODES[m.mode] : null;
           return (
             <div key={m.id} className="msg-beto">
-              <div className="avatar avatar--30" style={avatarStyle(m.mode === 'REGANO' ? AVATAR_POINT : AVATAR_BASE)} />
+              <div className="avatar avatar--30" style={avatarStyle(AVATAR_BASE)} />
               <div className="msg-beto__col">
                 {mode && <span className="mode-pill" style={{ background: mode.bg, color: mode.fg }}>{mode.label}</span>}
                 {m.voice
