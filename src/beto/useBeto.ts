@@ -147,7 +147,8 @@ export function useBeto(settings: BetoSettings, dataset: Dataset) {
     const [text, mode] = POKES[(t.current.pokes = t.current.pokes + 1) % POKES.length];
     whistle();
     window.setTimeout(() => set(s => ({ messages: [...s.messages, mk('beto', text, mode)] })), 500);
-  }, [whistle, set]);
+    window.setTimeout(() => bump('REGANO'), 1100); // al oso no se le pica: gruñe
+  }, [whistle, set, bump]);
 
   useEffect(() => {
     // Minimizado: cambia de gesto cada 6 s.

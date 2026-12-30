@@ -24,7 +24,7 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
   const talking = !!voice.playing;
   const { touch } = beto;
   useEffect(() => { touch(); }, [voice.playing, touch]);
-  const figProps = { pose: s.pose, typing: s.typing || talking, react: s.react, whistling: s.whistling, whistleId: s.whistleId };
+  const figProps = { pose: s.pose, typing: s.typing, talking, react: s.react, whistling: s.whistling, whistleId: s.whistleId };
 
   if (!s.open) {
     return (
