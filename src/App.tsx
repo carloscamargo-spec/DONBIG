@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DEMO, MODES, SPORTS, type Dataset, type Sport } from './beto/data';
-import { AVATAR_BASE, AVATAR_POINT } from './beto/poses';
+import { AVATAR_BASE, RETRATO } from './beto/poses';
 import { useBeto, type BetoSettings } from './beto/useBeto';
 import { BetoChat } from './components/BetoChat';
 import { WhatsAppSim } from './components/WhatsAppSim';
@@ -152,21 +152,21 @@ export function App({ settings }: { settings: BetoSettings }) {
         <div className="gs-grid">
           <div className="gs-poses">
             <div className="gs-pose">
-              <img src={AVATAR_BASE} alt="BETO pose base" />
-              <div className="gs-pose__cap"><strong>Pose base</strong><span>Coach · Impulso · Chiste</span></div>
+              <img src={AVATAR_BASE} alt="Don Big, pose base" />
+              <div className="gs-pose__cap"><strong>Pose base</strong><span>Todos los modos de voz</span></div>
             </div>
             <div className="gs-pose">
-              <img src={AVATAR_POINT} alt="BETO señalando" />
-              <div className="gs-pose__cap"><strong>Pose señala</strong><span>Regaño · Llamado a la acción</span></div>
+              <img src={RETRATO} alt="Don Big, primer plano" />
+              <div className="gs-pose__cap"><strong>Primer plano</strong><span>Redes · Perfil</span></div>
             </div>
             <div className="gs-avatars">
               <div className="panel-label">Avatares</div>
               <div className="gs-avatars__row">
                 <div className="avatar avatar--72" style={avatar(AVATAR_BASE)} />
-                <div className="avatar avatar--46" style={avatar(AVATAR_POINT)} />
+                <div className="avatar avatar--46" style={avatar(AVATAR_BASE)} />
                 <div className="avatar avatar--30" style={avatar(AVATAR_BASE)} />
               </div>
-              <div className="gs-avatars__text">Recorte circular al rostro. 72 px lanzador, 46 px encabezado, 30 px mensajes. El avatar del encabezado cambia a la pose señala en modo regaño.</div>
+              <div className="gs-avatars__text">Recorte circular al rostro. 72 px lanzador, 46 px encabezado, 30 px mensajes.</div>
             </div>
           </div>
 
@@ -195,7 +195,7 @@ export function App({ settings }: { settings: BetoSettings }) {
           <div className="panel">
             <div className="panel-label">Lanzador</div>
             <div className="gs-nudge">¡Oye, tú! Ya va a empezar el Clásico. ¿Lo leemos?</div>
-            <div className="gs-launch"><span className="avatar avatar--40" style={avatar(AVATAR_POINT)} />Habla con BETO</div>
+            <div className="gs-launch"><span className="avatar avatar--40" style={avatar(AVATAR_BASE)} />Habla con BETO</div>
             <div className="gs-note">La burbuja aparece solo con un disparador real: partido en vivo del equipo favorito, inicio de un partido destacado o regreso tras una pausa.</div>
           </div>
         </div>

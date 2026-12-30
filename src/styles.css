@@ -32,7 +32,6 @@ button { font-family: inherit; }
 @keyframes betoImpulso { 0%, 100% { transform: none; } 30% { transform: translateY(-22px) scale(1.06); } 50% { transform: translateY(0) scale(.98, 1.02); } 70% { transform: translateY(-8px) scale(1.02); } }
 @keyframes betoChiste { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
 @keyframes betoGlance { 0%, 100% { transform: none; } 30%, 70% { transform: translateX(-6px) rotate(-2.5deg); } }
-@keyframes betoBlink { 0%, 94%, 100% { transform: scaleY(0); } 96%, 97% { transform: scaleY(1); } 99% { transform: scaleY(0); } }
 @keyframes betoJab { 0%, 100% { transform: none; } 30% { transform: translate(-8px, -6px) scale(1.09); } 55% { transform: translate(-3px, -2px) scale(1.03); } 75% { transform: translate(-6px, -4px) scale(1.06); } }
 @keyframes betoWhistle { 0%, 100% { transform: none; } 10%, 30%, 50%, 70% { transform: translateY(-3px) scale(1.04, 1.02); } 20%, 40%, 60%, 80% { transform: translateY(1px) scale(1.02, 1.04); } }
 @keyframes betoPrrt { 0% { opacity: 0; transform: scale(.4) rotate(-14deg); } 20% { opacity: 1; transform: scale(1.15) rotate(-8deg); } 35%, 80% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(1.05) translateY(-10px) rotate(-8deg); } }
@@ -46,12 +45,6 @@ button { font-family: inherit; }
   transition: opacity .3s ease; filter: drop-shadow(0 10px 18px rgba(3, 14, 50, .45));
 }
 .beto-fig__img--base { position: relative; }
-.beto-fig__lid {
-  position: absolute; border-radius: 50% 50% 45% 45%;
-  background: linear-gradient(#C9733F, #E58D57 70%, #B9653A);
-  border-bottom: 1px solid rgba(70, 30, 10, .55);
-  transform-origin: 50% 0; animation: betoBlink 3s infinite; pointer-events: none;
-}
 .beto-prrt { position: absolute; left: 26%; top: 6%; z-index: 3; pointer-events: none; }
 .beto-prrt__wave {
   position: absolute; left: 40px; top: 26px; width: 70px; height: 70px; border-radius: 50%;

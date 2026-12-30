@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Dataset, Match } from '../beto/data';
 import type { BetoSettings } from '../beto/useBeto';
 import { askBeto } from '../beto/api';
-import { AVATAR_POINT } from '../beto/poses';
+import { AVATAR_BASE } from '../beto/poses';
 import { GENERIC_POSTS, buildPosts, fmtCount, postFor, tagFor, type XPost } from '../beto/xposts';
 import '../xfeed.css';
 
-const avatar = { backgroundImage: `url(${AVATAR_POINT})` };
+const avatar = { backgroundImage: `url(${AVATAR_BASE})` };
 
 /** Resalta hashtags, menciones y onomatopeyas. */
 function rich(text: string): ReactNode {

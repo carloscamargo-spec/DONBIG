@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
-import { ANIM, EYES, POSES, POSE_KEYS, type Pose, type ReactAnim } from '../beto/poses';
+import { ANIM, POSES, POSE_SRCS, type Pose, type ReactAnim } from '../beto/poses';
 
 interface Props {
   /** Posición/tamaño del contenedor (absoluto dentro del encabezado o del lanzador). */
@@ -14,8 +14,8 @@ interface Props {
 }
 
 /**
- * BETO animado: respira siempre (betoIdle), reacciona según el modo, parpadea cada 3 s
- * y muestra "¡PRRRT!" al pitar. Los 6 gestos están montados todo el tiempo y solo
+ * BETO animado: respira siempre (betoIdle), reacciona según el modo
+ * y muestra "¡PRRRT!" al pitar. Las imágenes de los gestos están montadas todo el tiempo y solo
  * cambia la opacidad, para que nunca se quede en blanco al cambiar de gesto.
  */
 export function BetoFigure({ wrap, pose, typing, react, whistling, whistleId, title, onClick }: Props) {
@@ -34,18 +34,15 @@ export function BetoFigure({ wrap, pose, typing, react, whistling, whistleId, ti
   return (
     <div className="beto-fig" style={wrap}>
       <div ref={ref} className="beto-fig__body" onClick={onClick} title={title}>
-        {POSE_KEYS.map((p, i) => (
+        {POSE_SRCS.map((src, i) => (
           <img
-            key={p}
-            src={POSES[p]}
-            alt={i === 0 ? 'BETO' : ''}
+            key={src}
+            src={src}
+            alt={i === 0 ? 'Don Big, oso con gorra y jersey de Big Bola' : ''}
             draggable={false}
             className={'beto-fig__img' + (i === 0 ? ' beto-fig__img--base' : '')}
-            style={{ opacity: p === pose ? 1 : 0 }}
+            style={{ opacity: src === POSES[pose] ? 1 : 0 }}
           />
-        ))}
-        {EYES[pose].map((e, i) => (
-          <div key={i} className="beto-fig__lid" style={{ left: e.l, top: e.t, width: e.w, height: e.h }} />
         ))}
       </div>
       {whistling && (
