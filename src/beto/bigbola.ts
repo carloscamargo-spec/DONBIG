@@ -1,10 +1,10 @@
-// Conocimiento del sitio bigbola.mx para BETO: bono de bienvenida, promociones,
+// Conocimiento del sitio bigbola.mx para Don Big: bono de bienvenida, promociones,
 // pagos, apuestas deportivas, casino y juego responsable.
 //
 // Fuente: páginas públicas de bigbola.mx consultadas en octubre de 2026
 // (/promo/bono-de-bienvenida, /promociones, /apuestas-deportivas, /faqs,
 // /depositos-y-retiros, /casino, /juego-responsable, /politica-de-privacidad).
-// Las promociones cambian: BETO siempre manda a revisar vigencia y T&C en el sitio.
+// Las promociones cambian: Don Big siempre manda a revisar vigencia y T&C en el sitio.
 
 export const SITE = 'https://www.bigbola.mx';
 export const REVISADO = 'octubre 2026';
@@ -56,7 +56,7 @@ export const RESPONSABLE = {
   permiso: 'Opera con permiso de SEGOB DGG/723/97 (oficio DGJS/2062/2023).',
 };
 
-/** Resumen para la IA de BETO. */
+/** Resumen para la IA de Don Big. */
 export const KNOWLEDGE = [
   `Conocimiento de bigbola.mx (revisado ${REVISADO}; las promos cambian, manda siempre a confirmar vigencia y T&C en el sitio):`,
   `- ${BONO_BIENVENIDA.titulo}: ${BONO_BIENVENIDA.oferta}. ${BONO_BIENVENIDA.condiciones.join(' ')}`,

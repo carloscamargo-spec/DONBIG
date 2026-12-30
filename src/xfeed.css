@@ -1,4 +1,4 @@
-/* Simulación de perfil y posts de BETO en X (modo oscuro). */
+/* Simulación de perfil y posts de Don Big en X (modo oscuro). */
 .x-wrap {
   --x-bg: #000000; --x-line: #2F3336; --x-text: #E7E9EA; --x-muted: #71767B; --x-blue: #1D9BF0; --x-pink: #F91880; --x-green: #00BA7C; --x-card: #16181C;
   display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 340px); gap: 28px; justify-content: center; align-items: start;

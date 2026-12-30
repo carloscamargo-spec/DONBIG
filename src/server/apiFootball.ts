@@ -1,4 +1,4 @@
-// Conector de API-Football (v3) para BETO. Solo corre en el servidor (funciones de Netlify).
+// Conector de API-Football (v3) para Don Big. Solo corre en el servidor (funciones de Netlify).
 //
 // Arma un Dataset con los partidos de Liga MX (en vivo, próximos y recién terminados),
 // el pronóstico, la forma, la comparativa y los goleadores de cada partido.
@@ -306,7 +306,7 @@ async function apiFootballDataset(): Promise<Dataset> {
 }
 
 /**
- * Dataset para BETO.
+ * Dataset para Don Big.
  * Fútbol mexicano: API-Football (si hay clave y el plan da la temporada), si no TheSportsDB.
  * Además suma Premier League, NFL y MLB de TheSportsDB. Si nada responde, datos de ejemplo.
  */

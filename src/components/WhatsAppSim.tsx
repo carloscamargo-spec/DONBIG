@@ -70,7 +70,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
     return id;
   }, []);
 
-  /** Encola acciones de BETO para que salgan en orden, con "escribiendo…". */
+  /** Encola acciones de Don Big para que salgan en orden, con "escribiendo…". */
   const enqueue = useCallback((fn: () => Promise<void>) => {
     r.current.queue = r.current.queue.then(async () => {
       if (!r.current.alive) return;
@@ -100,7 +100,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
     if (after === before) return;
     r.current.pushups = after;
     setPushups(after);
-    add({ kind: 'notice', text: after > before ? `💪 BETO te puso ${after - before} lagartijas` : `✅ ${before - after} lagartijas tachadas`, tone: after > before ? 'push' : 'ok' }, false);
+    add({ kind: 'notice', text: after > before ? `💪 Don Big te puso ${after - before} lagartijas` : `✅ ${before - after} lagartijas tachadas`, tone: after > before ? 'push' : 'ok' }, false);
   }), [enqueue, add]);
 
   // ---------- Retos ----------
@@ -132,7 +132,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
       notice(`✅ Reto superado · ${Math.min(p, LEVEL_GOAL)}/${LEVEL_GOAL}`, 'ok');
       if (p >= LEVEL_GOAL && !r.current.leveled) {
         r.current.leveled = true;
-        say('🏆 ¡LO LOGRASTE! De la cama a la cancha en una mañana. Ya eres *Especialista BETO nivel 1* 💪');
+        say('🏆 ¡LO LOGRASTE! De la cama a la cancha en una mañana. Ya eres *Especialista Don Big nivel 1* 💪');
         enqueue(async () => { await typeFor(600); add({ kind: 'badge' }); });
         say('¿Seguimos entrenando o vemos un partido?', { buttons: ['Siguiente reto 💪', 'Analizar el partido'] });
       } else {
@@ -152,7 +152,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
     if (cfg.current.liveAI) {
       const history = msgsRef.current.flatMap(m =>
         m.kind === 'text' ? [{ role: m.from === 'user' ? 'user' as const : 'assistant' as const, content: m.text }]
-          : m.kind === 'voice' ? [{ role: 'assistant' as const, content: m.clip.transcript ? '(nota de voz) ' + m.clip.transcript : '(nota de voz de BETO para despertarlo y arrancar el entrenamiento)' }]
+          : m.kind === 'voice' ? [{ role: 'assistant' as const, content: m.clip.transcript ? '(nota de voz) ' + m.clip.transcript : '(nota de voz de Don Big para despertarlo y arrancar el entrenamiento)' }]
             : m.kind === 'poll' ? [{ role: 'assistant' as const, content: 'Encuesta: ' + m.quiz.q + (m.voted !== undefined ? ` (contestó: ${m.quiz.options[m.voted]})` : '') }]
               : []).slice(-12);
       history.push({ role: 'user', content: text });
@@ -227,7 +227,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
     st.quizzes = buildQuizzes(ds.current);
     st.lastAct = Date.now();
     add({ kind: 'date', text: 'HOY' }, false);
-    add({ kind: 'notice', text: '🔒 Simulación de BETO en WhatsApp Business. Los mensajes y audios son de demostración.', tone: 'info' }, false);
+    add({ kind: 'notice', text: '🔒 Simulación de Don Big en WhatsApp Business. Los mensajes y audios son de demostración.', tone: 'info' }, false);
     say(WAKE_UP);
     enqueue(async () => { await typeFor(1200); add({ kind: 'voice', clip: VOICE }); });
     const m = matchOfWeek(ds.current);
@@ -269,13 +269,13 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
 
   return (
     <div className="wa-wrap" ref={rootRef}>
-      <div className="wa-phone" aria-label="Simulación de chat de WhatsApp con BETO">
+      <div className="wa-phone" aria-label="Simulación de chat de WhatsApp con Don Big">
         <div className="wa-status"><span>{waTime(clock).replace(/ [ap]\.m\.$/, '')}</span><span className="wa-status__icons">▂▄▆ ᯤ ▮▮▮</span></div>
         <div className="wa-head">
           <svg className="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <div className="wa-avatar" style={avatar} />
           <div className="wa-head__who">
-            <div className="wa-head__name">BETO Coach <span className="wa-verified" title="Cuenta de empresa verificada">✓</span></div>
+            <div className="wa-head__name">Don Big Coach <span className="wa-verified" title="Cuenta de empresa verificada">✓</span></div>
             <div className="wa-head__status">{typing ? 'escribiendo…' : 'en línea'}</div>
           </div>
           <svg className="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="m15 11 5-3v8l-5-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
@@ -283,7 +283,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
         </div>
         <div className="wa-pin">
           <span>📌</span>
-          <div className="wa-pin__text"><strong>Reto: Especialista BETO</strong> · {Math.min(progress, LEVEL_GOAL)}/{LEVEL_GOAL}</div>
+          <div className="wa-pin__text"><strong>Reto: Especialista Don Big</strong> · {Math.min(progress, LEVEL_GOAL)}/{LEVEL_GOAL}</div>
           <span className={'wa-pin__push' + (pushups ? ' wa-pin__push--on' : '')}>💪 {pushups}</span>
         </div>
 
@@ -296,7 +296,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
                 <div key={m.id} className="wa-row">
                   <div className="wa-msg wa-msg--in wa-badge">
                     <div className="wa-badge__medal">🏆</div>
-                    <div className="wa-badge__title">Especialista BETO</div>
+                    <div className="wa-badge__title">Especialista Don Big</div>
                     <div className="wa-badge__sub">Nivel 1 · Deportes y juegos</div>
                     <div className="wa-badge__stars">★ ★ ★ ★ ★</div>
                     <span className="wa-meta">{m.time}</span>
@@ -320,7 +320,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
                 <div key={m.id} className="wa-row">
                   <div className="wa-msg wa-msg--in wa-poll">
                     <div className="wa-poll__q">{m.quiz.q}</div>
-                    <div className="wa-poll__hint">{voted ? 'Votaste · BETO también' : 'Selecciona una opción'}</div>
+                    <div className="wa-poll__hint">{voted ? 'Votaste · Don Big también' : 'Selecciona una opción'}</div>
                     {m.quiz.options.map((o, i) => (
                       <button key={o} className={'wa-poll__opt' + (voted && i === m.voted ? ' wa-poll__opt--mine' : '')} onClick={() => vote(m.id, i)} disabled={voted}>
                         <span className={'wa-poll__radio' + (voted && i === m.voted ? ' wa-poll__radio--on' : '')} />
@@ -361,7 +361,7 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
         <form className="wa-input" onSubmit={e => { e.preventDefault(); send(input); }}>
           <div className="wa-input__field">
             <span className="wa-input__ico" aria-hidden="true">☺</span>
-            <input value={input} onChange={e => setInput(e.target.value)} placeholder="Mensaje" aria-label="Mensaje para BETO en WhatsApp" />
+            <input value={input} onChange={e => setInput(e.target.value)} placeholder="Mensaje" aria-label="Mensaje para Don Big en WhatsApp" />
             <span className="wa-input__ico" aria-hidden="true">📎</span>
           </div>
           <button className="wa-send" type="submit" aria-label="Enviar">{input.trim() ? '➤' : '🎤'}</button>
@@ -370,13 +370,13 @@ export function WhatsAppSim({ dataset, settings }: { dataset: Dataset; settings:
 
       <div className="wa-aside">
         <div className="wa-aside__tag">SIMULACIÓN · WHATSAPP BUSINESS</div>
-        <h3>BETO no te deja dormir</h3>
+        <h3>Don Big no te deja dormir</h3>
         <p>El coach vive en el WhatsApp del usuario. Lo despierta, le cuenta qué se juega en la semana y lo entrena hasta volverlo especialista en deportes y juegos.</p>
         <ul className="wa-aside__list">
           <li><strong>☀️ Te despierta</strong><span>Mensajes y notas de voz para que no te duermas en la jornada.</span></li>
           <li><strong>📊 Te entrena</strong><span>Trivia con datos reales de Liga MX, NFL y MLB, y con las reglas de los juegos del casino.</span></li>
           <li><strong>💪 Te reta</strong><span>Lagartijas por cada dato que no sabes o por dormirte. Se borran cuando avisas que las hiciste.</span></li>
-          <li><strong>🏆 Te sube de nivel</strong><span>5 retos superados y pasas a Especialista BETO.</span></li>
+          <li><strong>🏆 Te sube de nivel</strong><span>5 retos superados y pasas a Especialista Don Big.</span></li>
         </ul>
         <p className="wa-aside__note">Escríbele lo que quieras: responde con IA en modo WhatsApp. En producción se conectaría a WhatsApp Business con permiso del usuario y plantillas aprobadas. Los retos nunca son por apostar ni depositar. +18.</p>
       </div>

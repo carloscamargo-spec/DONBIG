@@ -1,4 +1,4 @@
-/* BETO Coach Chat — valores tomados 1:1 del prototipo de Claude Design. */
+/* Don Big Coach Chat — valores tomados 1:1 del prototipo de Claude Design. */
 :root {
   --azul: #0B4FF5;
   --azul-hover: #1E62FF;
@@ -24,7 +24,7 @@ a:hover { color: #FFFFFF; }
 input::placeholder { color: #7C89A6; }
 button { font-family: inherit; }
 
-/* ---------- Animaciones de BETO ---------- */
+/* ---------- Animaciones de Don Big ---------- */
 @keyframes betoIdle { 0%, 100% { transform: translateY(0) rotate(0) scale(1); } 50% { transform: translateY(-4px) rotate(-1.2deg) scale(1.012); } }
 @keyframes betoTalk { 0%, 100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-2.5deg) translateY(-3px); } 75% { transform: rotate(2deg) translateY(-1px); } }
 @keyframes betoCoach { 0%, 100% { transform: none; } 40% { transform: translateX(-10px) rotate(-4deg) scale(1.05); } 70% { transform: translateX(-4px) rotate(-1deg) scale(1.02); } }
@@ -289,7 +289,7 @@ button { font-family: inherit; }
 .voice__quote { font-size: 16px; font-weight: 600; line-height: 1.45; flex: 1; }
 .voice__when { font-size: 12px; color: var(--gris); }
 
-/* ---------- Cerebro de BETO ---------- */
+/* ---------- Cerebro de Don Big ---------- */
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .step { padding: 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--linea); display: flex; flex-direction: column; gap: 6px; }
 .step__t { font-size: 13px; font-weight: 900; color: var(--cancha); }

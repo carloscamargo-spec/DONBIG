@@ -2,7 +2,7 @@
 //
 // Trae calendario, resultados y tabla de:
 //  - Liga MX (respaldo cuando API-Football no da la temporada actual en su plan gratis)
-//  - Premier League, NFL y MLB (referencias de otros deportes para BETO).
+//  - Premier League, NFL y MLB (referencias de otros deportes para Don Big).
 // En Liga MX la probabilidad es la misma del panel de pronósticos (src/server/pronosticos).
 // En las otras ligas se ESTIMA con la tabla (rendimiento por partido + ventaja de local).
 import type { Dataset, Match, MatchStats, Sport } from '../beto/data';
@@ -181,7 +181,7 @@ function deJornada(p: Pronostico): { match: Match; stats: MatchStats } {
   const pos: [string, string][] = [[`Gana ${p.local}`, p.prob[0] + '%'], ['Empate', p.prob[1] + '%'], [`Gana ${p.visita}`, p.prob[2] + '%']];
   if (p.golesEsperados) pos.push(['Más de 2.5 goles', p.mas25 + '%'], ['Ambos anotan', p.ambosAnotan + '%']);
   const g = p.goles5;
-  const rows: [string, number, number][] = g ? [['Goles a favor, últimos 5', g.local[0], g.visita[0]], ['Goles en contra, últimos 5', g.local[1], g.visita[1]]] : [];
+  const rows: [string, number, number][] = g ? [['Goles a favor, últimos 5 de fase regular', g.local[0], g.visita[0]], ['Goles en contra, últimos 5 de fase regular', g.local[1], g.visita[1]]] : [];
   return { match: m, stats: { rows, pos } };
 }
 

@@ -4,11 +4,11 @@ import type { VoiceApi, VoiceClip } from '../beto/useVoice';
 interface Props {
   clip: VoiceClip;
   voice: VoiceApi;
-  /** Prefijo de clases: 'wa' (WhatsApp) o 'bv' (chat de BETO en el sitio). */
+  /** Prefijo de clases: 'wa' (WhatsApp) o 'bv' (chat de Don Big en el sitio). */
   skin: 'wa' | 'bv';
-  /** Foto de BETO junto a la onda (estilo WhatsApp). */
+  /** Foto de Don Big junto a la onda (estilo WhatsApp). */
   avatar?: CSSProperties;
-  /** Texto a la izquierda del pie (p. ej. "Bienvenida de BETO"). */
+  /** Texto a la izquierda del pie (p. ej. "Bienvenida de Don Big"). */
   caption?: ReactNode;
   /** Hora del mensaje, a la derecha del pie. */
   time?: ReactNode;

@@ -6,7 +6,7 @@ interface Actions {
   onLimit: () => void;
 }
 
-/** Tarjeta de datos debajo de un mensaje de BETO. */
+/** Tarjeta de datos debajo de un mensaje de Don Big. */
 export function MessageCard({ card, onPlay, onPause, onLimit }: { card: Card } & Actions) {
   switch (card.type) {
     case 'match':
@@ -25,7 +25,7 @@ export function MessageCard({ card, onPlay, onPause, onLimit }: { card: Card } &
             <div>Forma: <strong>{card.formaLocal}</strong></div>
             <div style={{ textAlign: 'right' }}>Forma: <strong>{card.formaVisita}</strong></div>
           </div>
-          <div className="card__dato"><strong>Dato BETO · </strong>{card.dato}</div>
+          <div className="card__dato"><strong>Dato de Don Big · </strong>{card.dato}</div>
         </div>
       );
 
@@ -33,7 +33,7 @@ export function MessageCard({ card, onPlay, onPause, onLimit }: { card: Card } &
       return (
         <div className="card card--light card--pad">
           <div className="card__head">
-            <span className="card__title">Pronóstico BETO</span>
+            <span className="card__title">Pronóstico de Don Big</span>
             <span className="card__sub">{card.titulo}</span>
           </div>
           {card.bars.map(b => (
@@ -75,7 +75,7 @@ export function MessageCard({ card, onPlay, onPause, onLimit }: { card: Card } &
           <ol className="guide__steps">
             {card.como.map(c => <li key={c}>{c}</li>)}
           </ol>
-          <div className="player__op"><strong>Tip de BETO · </strong>{card.tip}</div>
+          <div className="player__op"><strong>Tip de Don Big · </strong>{card.tip}</div>
           <a className="guide__link" href={card.url} target="_blank" rel="noopener noreferrer">Verlo en bigbola.mx ›</a>
           <div className="card__note">+18 · Pruébalo en demo primero. Juega con responsabilidad.</div>
         </div>
@@ -142,7 +142,7 @@ export function MessageCard({ card, onPlay, onPause, onLimit }: { card: Card } &
                 <span className="player__team">{j.team}</span>
               </div>
               <span className="player__stat">{j.stat}</span>
-              <div className="player__op"><strong>BETO opina · </strong>{j.op}</div>
+              <div className="player__op"><strong>Don Big opina · </strong>{j.op}</div>
             </div>
           ))}
         </div>

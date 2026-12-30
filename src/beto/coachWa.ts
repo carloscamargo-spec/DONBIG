@@ -1,5 +1,5 @@
-// BETO en WhatsApp: guion de la simulación, banco de retos (trivia) y lagartijas.
-// La idea: BETO despierta al usuario y lo entrena hasta volverlo especialista en
+// Don Big en WhatsApp: guion de la simulación, banco de retos (trivia) y lagartijas.
+// La idea: Don Big despierta al usuario y lo entrena hasta volverlo especialista en
 // deportes y juegos. Si no sabe un dato o se duerme, le tocan lagartijas (en broma).
 // Las lagartijas nunca son por no apostar o no depositar: el bono es opcional.
 import { featuredMatch, type Dataset, type Match } from './data';
@@ -25,7 +25,7 @@ export function matchOfWeek(ds: Dataset): Match | undefined {
   return open.find(m => fav(m) && m.prob) ?? open.find(m => m.prob && (m.deporte ?? 'futbol') === 'futbol') ?? open.find(m => m.prob) ?? featuredMatch(ds.matches);
 }
 
-/** Trivia del partido con la lectura de BETO (pronóstico orientativo). */
+/** Trivia del partido con la lectura de Don Big (pronóstico orientativo). */
 export function matchQuiz(m: Match | undefined): Quiz | null {
   if (!m?.prob) return null;
   const [h, , a] = m.prob;
@@ -105,7 +105,7 @@ export const NAGS = [
 ];
 
 export const WAKE_UP = '¡Buenos días, campeón! ☀️ Son las 6:30 y tú todavía con la almohada pegada 😴';
-/** Nota de voz de BETO: audio real del coach (public/assets/beto-coach.mp3, 12 s). */
+/** Nota de voz de Don Big: audio real del coach (public/assets/beto-coach.mp3, 12 s). */
 export const VOICE: VoiceClip = {
   src: '/assets/beto-coach.mp3',
   dur: 12.4,

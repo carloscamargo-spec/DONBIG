@@ -94,11 +94,12 @@ export const juegoPorId = (id: string) => cached<Juego | null>(`pron-juego-${id}
 
 export interface Calendario { juegos: Juego[]; historia: Jugado[]; notas: string[] }
 
-/** Junta la historia base con lo que trajo la API, sin repetir partidos. */
+/** Junta la historia base con lo que trajo la API, sin repetir partidos. Solo fase regular: la
+ *  liguilla no viene completa en la fuente y el modelo se probó sin ella. */
 export function unirHistoria(juegos: Juego[], base = HISTORIA_BASE): Jugado[] {
   const mapa = new Map(base.map(p => [`${p.fecha}${p.local}${p.visita}`, p]));
   for (const j of juegos) {
-    if (j.estado !== 'final') continue;
+    if (j.estado !== 'final' || j.jornada < 1 || j.jornada > FASE_REGULAR) continue;
     const fecha = j.inicio.slice(0, 10);
     mapa.set(`${fecha}${j.local}${j.visita}`, { fecha, local: j.local, visita: j.visita, gl: j.gl!, gv: j.gv! });
   }

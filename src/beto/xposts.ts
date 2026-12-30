@@ -1,4 +1,4 @@
-// Posts de BETO en X (simulación). Se arman con los partidos del Dataset:
+// Posts de Don Big en X (simulación). Se arman con los partidos del Dataset:
 // narrador burlón con onomatopeyas, que se burla de jugadas y marcadores
 // (nunca de personas ni aficiones). La IA puede escribir posts nuevos.
 import type { Dataset, Match } from './data';
@@ -106,10 +106,10 @@ export function matchPost(m: Match, seed = hash(m.id)): string {
 
 /** Posts de coach que no dependen de un partido. */
 export const GENERIC_POSTS = [
-  '¡DING, DING, DING! 🎰 Dato de coach: el bono de bienvenida de Big Bola tiene rollover de 15x y 10 días. Leer la letra chiquita también es entrenar 🤓 +18 #BETOdatos',
+  '¡DING, DING, DING! 🎰 Dato de coach: el bono de bienvenida de Big Bola tiene rollover de 15x y 10 días. Leer la letra chiquita también es entrenar 🤓 +18 #DonBigDatos',
   '¡PIIIIIP! 🟨 Tarjeta amarilla para el que juega enojado. Si vas perdiendo: banca, agua y respira. Nadie remonta con berrinche. #JuegoResponsable',
   '¡PLOP! 🎡 Cayó la bola en el 0 y más de uno hizo ¡NOOOO! Por eso el 0 es la ventaja de la casa: juega por diversión, no por necesidad. #CasinoEnVivo',
-  '¡RIIIING! ⏰ 6:30 a.m. Los campeones ya están despiertos y repasando la jornada. Los demás… ¡ZZZZ! Hoy toca leer partidos, no adivinar. #BETOretos',
+  '¡RIIIING! ⏰ 6:30 a.m. Los campeones ya están despiertos y repasando la jornada. Los demás… ¡ZZZZ! Hoy toca leer partidos, no adivinar. #DonBigRetos',
 ];
 
 export function postFor(topic: Match | string, n: number): Pick<XPost, 'text' | 'media'> {

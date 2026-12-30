@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * BETO animado: respira siempre (betoIdle), reacciona según el modo
+ * Don Big animado: respira siempre (betoIdle), reacciona según el modo
  * y muestra "¡PRRRT!" al pitar. Las imágenes de los gestos están montadas todo el tiempo y solo
  * cambia la opacidad, para que nunca se quede en blanco al cambiar de gesto.
  */

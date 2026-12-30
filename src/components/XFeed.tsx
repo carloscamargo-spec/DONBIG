@@ -67,7 +67,7 @@ export function XFeed({ dataset, settings }: { dataset: Dataset; settings: BetoS
     }
     const fallback = typeof t === 'string' ? { text: t === 'casino' ? GENERIC_POSTS[2] : GENERIC_POSTS[1] } : postFor(t, Date.now());
     const media = typeof t === 'string' ? undefined : fallback.media;
-    if (!text) setNote(settings.liveAI ? 'La IA no respondió; BETO publicó una frase armada.' : 'IA apagada: BETO publicó una frase armada.');
+    if (!text) setNote(settings.liveAI ? 'La IA no respondió; Don Big publicó una frase armada.' : 'IA apagada: Don Big publicó una frase armada.');
     const post: XPost = { id: 'new' + Date.now(), text: text ? (text.length > 280 ? text.slice(0, 277).trimEnd() + '…' : text) : fallback.text, media, time: 'ahora', replies: 0, reposts: 0, likes: 0, views: 1, ai: !!text };
     setMine(prev => [post, ...prev]);
     setBusy(false);
@@ -88,8 +88,8 @@ export function XFeed({ dataset, settings }: { dataset: Dataset; settings: BetoS
             <div className="x-avatar x-avatar--big" style={avatar} />
             <button className={'x-follow' + (following ? ' x-follow--on' : '')} onClick={() => setFollowing(f => !f)}>{following ? 'Siguiendo' : 'Seguir'}</button>
           </div>
-          <div className="x-profile__name">BETO 🏆 <Verified /></div>
-          <div className="x-muted">@BetoBigBola</div>
+          <div className="x-profile__name">Don Big 🏆 <Verified /></div>
+          <div className="x-muted">@DonBigMX</div>
           <p className="x-bio">Coach de entretenimiento de <span className="x-link">@BigBolaMx</span> 🏟️ Te leo el partido, te regaño y te aplaudo. Onomatopeyas incluidas. +18 · Juega con responsabilidad.</p>
           <div className="x-muted x-profile__meta"><span>📍 Estadio Big Bola</span><span>🔗 <span className="x-link">bigbola.mx</span></span><span>🗓 Se unió en enero de 2026</span></div>
           <div className="x-profile__counts"><span><strong>312</strong> Siguiendo</span><span><strong>{following ? '48.3 mil' : '48.2 mil'}</strong> Seguidores</span></div>
@@ -99,13 +99,13 @@ export function XFeed({ dataset, settings }: { dataset: Dataset; settings: BetoS
         <div className="x-compose">
           <div className="x-avatar" style={avatar} />
           <div className="x-compose__body">
-            <label className="x-muted x-compose__label" htmlFor="x-topic">¿De qué quieres que postee BETO?</label>
+            <label className="x-muted x-compose__label" htmlFor="x-topic">¿De qué quieres que postee Don Big?</label>
             <select id="x-topic" className="x-select" value={topic} onChange={e => setTopic(Number(e.target.value))}>
               {topics.map((t, i) => <option key={t.label + i} value={i}>{t.label}</option>)}
             </select>
             <div className="x-compose__foot">
-              <span className="x-muted">{note || (settings.liveAI ? 'BETO lo escribe con IA, máx. 280 caracteres.' : 'IA apagada: usa frases armadas.')}</span>
-              <button className="x-post-btn" onClick={publish} disabled={busy}>{busy ? 'Escribiendo…' : '✨ Que BETO publique'}</button>
+              <span className="x-muted">{note || (settings.liveAI ? 'Don Big lo escribe con IA, máx. 280 caracteres.' : 'IA apagada: usa frases armadas.')}</span>
+              <button className="x-post-btn" onClick={publish} disabled={busy}>{busy ? 'Escribiendo…' : '✨ Que Don Big publique'}</button>
             </div>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function XFeed({ dataset, settings }: { dataset: Dataset; settings: BetoS
                 <div className="x-avatar" style={avatar} />
                 <div className="x-post__body">
                   <div className="x-post__head">
-                    <strong>BETO 🏆</strong> <Verified /> <span className="x-muted">@BetoBigBola · {p.time}</span>
+                    <strong>Don Big 🏆</strong> <Verified /> <span className="x-muted">@DonBigMX · {p.time}</span>
                     {p.ai && <span className="x-ai">IA</span>}
                   </div>
                   <div className="x-post__text">{rich(p.text)}</div>
@@ -131,7 +131,7 @@ export function XFeed({ dataset, settings }: { dataset: Dataset; settings: BetoS
                         <span className="x-score__num">{p.media.hs} <i>-</i> {p.media.as}</span>
                         <span className="x-score__team x-score__team--r">{p.media.visita}</span>
                       </div>
-                      <div className="x-score__brand">BETO · BIG BOLA</div>
+                      <div className="x-score__brand">Don Big · BIG BOLA</div>
                     </div>
                   )}
                   {p.media?.kind === 'poll' && (() => {
@@ -176,7 +176,7 @@ export function XFeed({ dataset, settings }: { dataset: Dataset; settings: BetoS
               <span className="x-muted">{fmtCount(t.n)} posts</span>
             </div>
           ))}
-          <div className="x-trend"><span className="x-muted">Big Bola · Tendencia</span><strong>#BETOretos</strong><span className="x-muted">8,412 posts</span></div>
+          <div className="x-trend"><span className="x-muted">Big Bola · Tendencia</span><strong>#DonBigRetos</strong><span className="x-muted">8,412 posts</span></div>
           <div className="x-trend"><span className="x-muted">México · Tendencia</span><strong>#JuegoResponsable</strong><span className="x-muted">3,190 posts</span></div>
         </div>
         <div className="x-box x-box--note">

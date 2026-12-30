@@ -9,7 +9,7 @@ import { useVoice } from '../beto/useVoice';
 
 const avatarStyle = (src: string) => ({ backgroundImage: `url(${src})` });
 
-/** Chat de BETO (abierto) o lanzador "Habla con BETO" (minimizado). */
+/** Chat de Don Big (abierto) o lanzador "Habla con Don Big" (minimizado). */
 export function BetoChat({ beto }: { beto: BetoApi }) {
   const { state: s } = beto;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -20,7 +20,7 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
   }, [s.messages, s.typing, s.open]);
 
   const voice = useVoice();
-  // Mientras suena su nota de voz, BETO "habla" en el encabezado.
+  // Mientras suena su nota de voz, Don Big "habla" en el encabezado.
   const talking = !!voice.playing;
   const { touch } = beto;
   useEffect(() => { touch(); }, [voice.playing, touch]);
@@ -31,9 +31,9 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
       <div className="launcher">
         <div className="launcher__nudge">{beto.nudge}</div>
         <div className="launcher__stage">
-          <BetoFigure {...figProps} wrap={{ position: 'absolute', left: -124, top: 0, width: 360 }} title="Habla con BETO" onClick={beto.open} />
+          <BetoFigure {...figProps} wrap={{ position: 'absolute', left: -124, top: 0, width: 360 }} title="Habla con Don Big" onClick={beto.open} />
         </div>
-        <button className="launcher__btn" onClick={beto.open}>Habla con BETO</button>
+        <button className="launcher__btn" onClick={beto.open}>Habla con Don Big</button>
       </div>
     );
   }
@@ -41,7 +41,7 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
   return (
     <div className="chat">
       <div className="chat__header">
-        <BetoFigure {...figProps} wrap={{ position: 'absolute', right: 44, bottom: -72, width: 466 }} title="Pícale a BETO" onClick={beto.pokeBeto} />
+        <BetoFigure {...figProps} wrap={{ position: 'absolute', right: 44, bottom: -72, width: 466 }} title="Pícale a Don Big" onClick={beto.pokeBeto} />
         <button className="chat__min" onClick={beto.close} aria-label="Minimizar">–</button>
         <div className="chat__header-fade" />
       </div>
@@ -60,7 +60,7 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
               <div className="msg-beto__col">
                 {mode && <span className="mode-pill" style={{ background: mode.bg, color: mode.fg }}>{mode.label}</span>}
                 {m.voice
-                  ? <div className="msg-beto__bubble msg-beto__voice"><VoiceNote clip={m.voice} voice={voice} skin="bv" caption="🎙 Bienvenida de BETO" /></div>
+                  ? <div className="msg-beto__bubble msg-beto__voice"><VoiceNote clip={m.voice} voice={voice} skin="bv" caption="🎙 Bienvenida de Don Big" /></div>
                   : <div className="msg-beto__bubble">{m.text}</div>}
                 {m.card && <MessageCard card={m.card} onPlay={beto.playGame} onPause={beto.takePause} onLimit={beto.setLimit} />}
               </div>
@@ -89,14 +89,14 @@ export function BetoChat({ beto }: { beto: BetoApi }) {
           value={s.input}
           onChange={e => beto.setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') beto.ask(s.input); }}
-          placeholder="Pregúntale a BETO…"
-          aria-label="Mensaje para BETO"
+          placeholder="Pregúntale a Don Big…"
+          aria-label="Mensaje para Don Big"
         />
         <button className="chat__send" onClick={() => beto.ask(s.input)} aria-label="Enviar">↑</button>
       </div>
       <div className="chat__legal">Pronósticos orientativos. Sin resultados garantizados. +18 · Juega con responsabilidad.</div>
       <div className="chat__footer">
-        <div className="chat__footer-name">BETO</div>
+        <div className="chat__footer-name">Don Big</div>
         <div className="chat__footer-sub">Tu coach de entretenimiento</div>
         <span className="chat__footer-mode" style={{ background: beto.headerMode.bg, color: beto.headerMode.fg }}>{beto.headerMode.label}</span>
       </div>

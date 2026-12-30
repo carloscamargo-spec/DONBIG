@@ -161,3 +161,11 @@ test('el sitio recibe la jornada completa con pronóstico y nombres cortos', asy
   assert.ok(j.every(m => m.prob!.reduce((a, b) => a + b, 0) === 100 && m.dato && ds.stats[m.id].rows.length === 2));
   assert.ok(j.some(m => m.visita === 'Chivas') && j.some(m => m.local === 'San Luis'));
 });
+
+test('la liguilla no entra a la historia: los textos dicen fase regular', () => {
+  const j = aJuego(eventos()[0])!;
+  const final = { ...j, jornada: 200, estado: 'final' as const, inicio: '2026-12-14T02:07:00.000Z', gl: 2, gv: 1 };
+  assert.equal(unirHistoria([final]).length, HISTORIA_BASE.length);
+  assert.equal(unirHistoria([{ ...final, jornada: 13 }]).length, HISTORIA_BASE.length + 1);
+  assert.ok(prono().datos.every(d => d.includes('fase regular')));
+});

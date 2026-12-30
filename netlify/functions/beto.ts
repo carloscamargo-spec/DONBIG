@@ -1,4 +1,4 @@
-// POST /api/beto — cerebro de BETO con IA. Recibe el historial del chat, deja que
+// POST /api/beto — cerebro de Don Big con IA. Recibe el historial del chat, deja que
 // Claude consulte las herramientas (partidos, pronósticos, casino, sitio...) y
 // devuelve { text, mode, card }. Si algo falla, el cliente usa respuestas armadas.
 import Anthropic from '@anthropic-ai/sdk';
@@ -14,7 +14,7 @@ const INTENSITIES = ['suave', 'normal', 'rudo'] as const;
 const CHANNELS = ['web', 'whatsapp', 'x'] as const;
 type Channel = (typeof CHANNELS)[number];
 
-/** Ajustes de estilo según dónde habla BETO. */
+/** Ajustes de estilo según dónde habla Don Big. */
 const CHANNEL_PROMPT: Record<Channel, string> = {
   web: '',
   whatsapp: '\n\nCanal: WhatsApp. Eres el coach que vive en el WhatsApp del usuario y no lo deja dormirse.\n' +
@@ -41,7 +41,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
   { name: 'pronostico_partido', description: 'Probabilidades orientativas (local, empate, visita) para un partido.', input_schema: equipo },
   { name: 'juegos_casino', description: 'Juegos de casino de bigbola.mx (slots y casino en vivo) con nota de cada uno. estilo: tranquilo o adrenalina.', input_schema: { type: 'object', properties: { estilo: { type: 'string' } } } },
   { name: 'info_sitio', description: 'Secciones del sitio Big Bola (cuenta, depósitos, promociones, juego responsable, ayuda).', input_schema: { type: 'object', properties: { tema: { type: 'string' } } } },
-  { name: 'jugadores_clave', description: 'Jugadores clave de un partido con estadísticas y la opinión de BETO sobre cada uno.', input_schema: equipo },
+  { name: 'jugadores_clave', description: 'Jugadores clave de un partido con estadísticas y la opinión de Don Big sobre cada uno.', input_schema: equipo },
   { name: 'estadisticas_partido', description: 'Estadísticas comparadas de un partido y posibilidades (mercados) con probabilidad orientativa.', input_schema: equipo },
   { name: 'explicar_juego', description: 'Explica paso a paso cómo se juega un juego de casino de bigbola.mx (blackjack, ruleta, baccarat, Crazy Time, Gates of Olympus, Sweet Bonanza, Chests of Cai Shen 2) y muestra la tarjeta "Cómo se juega".', input_schema: { type: 'object', properties: { juego: { type: 'string' } }, required: ['juego'] } },
   { name: 'momios_partido', description: 'Momios (cuotas) de un partido en formato decimal y americano. Son SIMULADOS a partir del pronóstico para el demo; dilo así.', input_schema: equipo },
@@ -119,11 +119,11 @@ function runTool(name: string, input: Record<string, unknown>, ds: Dataset): { r
 const TODAY = new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'full', timeStyle: 'short' });
 
 const dataNote = (ds: Dataset) => ds.source !== 'demo'
-  ? '\nDatos: partidos reales (Liga MX vía ' + (ds.source === 'thesportsdb' ? 'TheSportsDB' : 'API-Football') + '; Premier, NFL y MLB vía TheSportsDB; donde no hay pronóstico oficial se estima con la tabla) (actualizados ' + (ds.updatedAt ? TODAY.format(new Date(ds.updatedAt)) : 'recientemente') + '). Cubren Liga MX, Premier League, NFL y MLB; si preguntan por otra liga, dilo con honestidad.'
+  ? '\nDatos: partidos reales (Liga MX vía ' + (ds.source === 'thesportsdb' ? 'TheSportsDB' : 'API-Football') + '; Premier, NFL y MLB vía TheSportsDB; donde no hay pronóstico oficial se estima con la tabla) (actualizados ' + (ds.updatedAt ? TODAY.format(new Date(ds.updatedAt)) : 'recientemente') + '). En Liga MX, la forma y los últimos partidos cuentan solo la fase regular, sin liguilla: dilo así. Cubren Liga MX, Premier League, NFL y MLB; si preguntan por otra liga, dilo con honestidad.'
   : '\nDatos: son DE EJEMPLO, no reales. Si el usuario pregunta si son reales, díselo con honestidad.';
 
 const systemPrompt = (intensity: string) =>
-  'Eres BETO, el coach de entretenimiento de Big Bola (bigbola.mx), México. Hablas como entrenador: fuerte, directo y chistoso, en español mexicano coloquial (campeón, órale, banca, cancha). Puedes regañar y puedes motivar. Intensidad: ' + intensity + '.\n' +
+  'Eres Don Big, un oso y el coach de entretenimiento de Big Bola (bigbola.mx), México. Hablas como entrenador: fuerte, directo y chistoso, en español mexicano coloquial (campeón, órale, banca, cancha). Puedes regañar y puedes motivar. Intensidad: ' + intensity + '.\n' +
   'Reglas:\n' +
   '- Empieza SIEMPRE con una etiqueta: [COACH], [REGANO], [IMPULSO] o [CHISTE].\n' +
   '- Máximo 3 frases cortas. Sin listas ni markdown.\n' +
@@ -165,7 +165,7 @@ const json = (body: unknown, status = 200) =>
 export default async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!ANTHROPIC_KEY) {
-    console.error('Falta ANTHROPIC_API_KEY (o beto_key1): BETO responde con frases armadas.');
+    console.error('Falta ANTHROPIC_API_KEY (o beto_key1): Don Big responde con frases armadas.');
     return json({ error: 'no_key' }, 503);
   }
   let body: { history?: unknown; intensity?: unknown; channel?: unknown };

@@ -52,7 +52,8 @@ export function goles5(h: Jugado[], e: string): [number, number] | null {
   return u.length < 5 ? null : [u.reduce((s, p) => s + (p.local === e ? p.gl : p.gv), 0), u.reduce((s, p) => s + (p.local === e ? p.gv : p.gl), 0)];
 }
 
-/** Datos verificables del partido, en frases cortas. Es lo único que la IA puede citar. */
+/** Datos verificables del partido, en frases cortas. La historia es solo de fase regular y así se dice.
+ * Es lo único que la IA puede citar. */
 export function datosDe(h: Jugado[], local: string, visita: string): string[] {
   const L = nombreDe(local), V = nombreDe(visita), out: string[] = [];
   const cuenta = (e: string, lado: 'local' | 'visita') => {
@@ -61,15 +62,15 @@ export function datosDe(h: Jugado[], local: string, visita: string): string[] {
     return { n: u.length, g };
   };
   const casa = cuenta(local, 'local'), fuera = cuenta(visita, 'visita');
-  if (casa.n >= 5) out.push(`${L} ganó ${casa.g} de sus últimos ${casa.n} partidos en casa.`);
-  if (fuera.n >= 5) out.push(`${V} ganó ${fuera.g} de sus últimos ${fuera.n} partidos de visita.`);
+  if (casa.n >= 5) out.push(`${L} ganó ${casa.g} de sus últimos ${casa.n} en casa en fase regular.`);
+  if (fuera.n >= 5) out.push(`${V} ganó ${fuera.g} de sus últimos ${fuera.n} de visita en fase regular.`);
   for (const [e, nom] of [[local, L], [visita, V]] as const) {
     const g = goles5(h, e);
-    if (g) out.push(`${nom} metió ${g[0]} goles y recibió ${g[1]} en sus últimos 5 partidos.`);
+    if (g) out.push(`${nom} metió ${g[0]} goles y recibió ${g[1]} en sus últimos 5 de fase regular.`);
   }
   const duelos = h.filter(p => (p.local === local && p.visita === visita) || (p.local === visita && p.visita === local));
   const ult = duelos[duelos.length - 1];
-  if (ult) out.push(`Su último duelo quedó ${nombreDe(ult.local)} ${ult.gl}, ${nombreDe(ult.visita)} ${ult.gv}.`);
+  if (ult) out.push(`Su último duelo de fase regular quedó ${nombreDe(ult.local)} ${ult.gl}, ${nombreDe(ult.visita)} ${ult.gv}.`);
   return out;
 }
 

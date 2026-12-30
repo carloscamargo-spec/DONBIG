@@ -1,4 +1,4 @@
-// GET /api/partidos — partidos, jugadores y estadísticas que usa BETO en el sitio.
+// GET /api/partidos — partidos, jugadores y estadísticas que usa Don Big en el sitio.
 // Datos reales de API-Football (Liga MX) o, si no hay conexión, los de ejemplo.
 import type { Config } from '@netlify/functions';
 import { getDataset } from '../../src/server/apiFootball';

@@ -1,4 +1,4 @@
-// Datos de BETO. Los partidos, jugadores y estadísticas llegan de API-Football
+// Datos de Don Big. Los partidos, jugadores y estadísticas llegan de API-Football
 // (ver src/server/apiFootball.ts) como un Dataset; si no hay conexión se usa DEMO.
 // Casino, secciones del sitio y frases siguen siendo de ejemplo.
 
@@ -47,7 +47,7 @@ export interface CasinoGame {
   /** Cómo se juega, en pasos cortos. */
   como: string[];
   tip: string;
-  /** Pregunta con la que BETO sigue la plática, y respuestas rápidas. */
+  /** Pregunta con la que Don Big sigue la plática, y respuestas rápidas. */
   pregunta: string;
   opciones: string[];
 }
@@ -95,7 +95,7 @@ export const MATCHES: Match[] = [
 ];
 
 // Juegos que aparecen en bigbola.mx (slots y casino en vivo), con explicación
-// sencilla para que BETO enseñe a jugar. Datos del proveedor; pueden variar.
+// sencilla para que Don Big enseñe a jugar. Datos del proveedor; pueden variar.
 export const CASINO: CasinoGame[] = [
   { name: 'Blackjack en vivo', tipo: 'Casino en vivo', nota: 'Para pensar cada jugada · no cuenta para el rollover del bono', estilo: 'tranquilo', url: 'https://www.bigbola.mx/casino/',
     keys: ['blackjack', '21'],

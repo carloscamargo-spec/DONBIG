@@ -1,4 +1,4 @@
-// Tarjetas que acompañan los mensajes de BETO. Son datos planos (serializables)
+// Tarjetas que acompañan los mensajes de Don Big. Son datos planos (serializables)
 // para que el servidor de IA y las respuestas armadas produzcan lo mismo.
 import { CASINO, DEMO, simOdds, type CasinoGame, type Dataset, type Match, type SiteSection } from './data';
 import { BONO_BIENVENIDA, PAGOS, PROMOS } from './bigbola';

@@ -1,4 +1,4 @@
-// Respuestas armadas: se usan en los botones rápidos, en "La opinión de BETO"
+// Respuestas armadas: se usan en los botones rápidos, en "La opinión de Don Big"
 // y como respaldo cuando la IA está apagada o falla. Trabajan sobre el Dataset
 // actual (real de API-Football o de ejemplo).
 import { CASINO, DEMO, SITIO, SPORTS, featuredMatch, findGame, findMatch, findSections, liveMatch, matchName, norm, simOdds, sportIn, type Dataset, type ModeKey } from './data';
@@ -8,7 +8,7 @@ export interface Reply {
   text: string;
   mode: ModeKey;
   card?: Card | null;
-  /** Respuestas rápidas que BETO ofrece después de una pregunta. */
+  /** Respuestas rápidas que Don Big ofrece después de una pregunta. */
   replies?: string[];
 }
 

@@ -1,4 +1,4 @@
-// Reproductor de notas de voz de BETO (audio real). Un solo audio suena a la vez
+// Reproductor de notas de voz de Don Big (audio real). Un solo audio suena a la vez
 // en toda la página: si empieza otro reproductor, este se pausa.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -12,7 +12,7 @@ export interface VoiceClip {
   transcript: string;
 }
 
-/** Bienvenida de BETO en el chat del sitio (public/assets/beto-bienvenida.mp3, 19 s). */
+/** Bienvenida de Don Big en el chat del sitio (public/assets/beto-bienvenida.mp3, 19 s). */
 export const WELCOME_VOICE: VoiceClip = {
   src: '/assets/beto-bienvenida.mp3',
   dur: 19.2,

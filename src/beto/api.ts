@@ -1,13 +1,13 @@
-// Cliente del cerebro de BETO (/api/beto). Lo usan el chat del sitio, la
+// Cliente del cerebro de Don Big (/api/beto). Lo usan el chat del sitio, la
 // simulación de WhatsApp y los posts de X; cada uno pide su "canal" y el
-// servidor ajusta el estilo de BETO.
+// servidor ajusta el estilo de Don Big.
 import { MODES, type ModeKey } from './data';
 import type { Reply } from './scripted';
 
 export type Channel = 'web' | 'whatsapp' | 'x';
 
 export interface BetoAnswer extends Reply {
-  /** Lagartijas que BETO asigna (+) o perdona (-) en WhatsApp. */
+  /** Lagartijas que Don Big asigna (+) o perdona (-) en WhatsApp. */
   pushups?: number;
 }
 

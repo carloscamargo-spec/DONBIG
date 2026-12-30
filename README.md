@@ -1,7 +1,7 @@
-# BETO · Coach de entretenimiento de Big Bola
+# Don Big · Coach de entretenimiento de Big Bola
 
 Implementación en React + Vite del diseño `project/BETO Coach Chat.dc.html` (Claude Design).
-El chat de BETO va dentro de una maqueta de bigbola.mx, junto con el sistema gráfico y el "cerebro" de BETO.
+El chat de Don Big va dentro de una maqueta de bigbola.mx, junto con el sistema gráfico y el "cerebro" de Don Big.
 
 ## Correr
 
@@ -25,7 +25,7 @@ Servidor (Netlify → Environment variables):
 
 | Variable | Para qué | Default |
 |---|---|---|
-| `ANTHROPIC_API_KEY` (o `beto_key1`) | IA de BETO (obligatoria para respuestas libres) | — |
+| `ANTHROPIC_API_KEY` (o `beto_key1`) | IA de Don Big (obligatoria para respuestas libres) | — |
 | `API_FOOTBALL_KEY` (o `API_FOOTBALL`) | Partidos reales de Liga MX (api-sports.io). Sin ella, datos de ejemplo | — |
 | `BETO_MODEL` | Modelo de Claude | `claude-sonnet-5-5` |
 | `BETO_LEAGUE_ID` | Liga de API-Football | `262` (Liga MX) |
@@ -37,7 +37,7 @@ Deportes: Liga MX, Premier League, NFL y MLB (estos tres siempre de TheSportsDB)
 
 `/api/partidos` devuelve el Dataset que usa el sitio. Si `source` es `demo`, el campo `notice` explica por qué (falta la clave, plan sin acceso a la temporada, cuota agotada…). La insignia del sitio dice **DATOS REALES** o **DATOS DE EJEMPLO**. Los botones de deporte filtran los partidos.
 
-BETO explica juegos de casino paso a paso (tarjeta "Cómo se juega", datos en `CASINO` de `src/beto/data.ts`) y termina sus respuestas con una pregunta y respuestas rápidas (en la IA, la línea `OPCIONES:`).
+Don Big explica juegos de casino paso a paso (tarjeta "Cómo se juega", datos en `CASINO` de `src/beto/data.ts`) y termina sus respuestas con una pregunta y respuestas rápidas (en la IA, la línea `OPCIONES:`).
 
 ### Cuota de API-Football (plan gratis ≈ 100 consultas/día)
 
@@ -45,10 +45,10 @@ Todo pasa por una caché en Netlify Blobs: temporada 24 h, partidos 30 min (5 mi
 
 ## Secciones de la página
 
-1. **Sitio + BETO** — maqueta de bigbola.mx con el chat de BETO. El primer mensaje es la nota de voz de bienvenida (`public/assets/beto-bienvenida.mp3`, `WELCOME_VOICE` en `src/beto/useVoice.ts`); mientras suena, BETO "habla" en el encabezado.
-2. **BETO en WhatsApp** (simulación) — `src/components/WhatsAppSim.tsx`, guion y retos en `src/beto/coachWa.ts`. BETO despierta al usuario a las 6:30, le manda una nota de voz con audio real (`public/assets/beto-coach.mp3`; duración y onda en `VOICE` de `coachWa.ts`, con campo `transcript` para su texto), le pregunta por el partido de la semana y lo reta con encuestas (datos reales, reglas de casino, bono). Si falla o se duerme, le pone lagartijas; con 5 retos sube a "Especialista BETO". El texto libre va a la IA con `channel: "whatsapp"` (la IA puede asignar lagartijas con la línea `LAGARTIJAS: +N`).
-3. **BETO en X** (simulación) — `src/components/XFeed.tsx`, posts en `src/beto/xposts.ts`. Perfil, posts con onomatopeyas armados con los partidos reales, encuestas, likes, tendencias y botón para que la IA publique (`channel: "x"`, máx. 280 caracteres).
-4. Sistema gráfico · 5. Cerebro de BETO.
+1. **Sitio + Don Big** — maqueta de bigbola.mx con el chat de Don Big. El primer mensaje es la nota de voz de bienvenida (`public/assets/beto-bienvenida.mp3`, `WELCOME_VOICE` en `src/beto/useVoice.ts`); mientras suena, Don Big "habla" en el encabezado.
+2. **Don Big en WhatsApp** (simulación) — `src/components/WhatsAppSim.tsx`, guion y retos en `src/beto/coachWa.ts`. Don Big despierta al usuario a las 6:30, le manda una nota de voz con audio real (`public/assets/beto-coach.mp3`; duración y onda en `VOICE` de `coachWa.ts`, con campo `transcript` para su texto), le pregunta por el partido de la semana y lo reta con encuestas (datos reales, reglas de casino, bono). Si falla o se duerme, le pone lagartijas; con 5 retos sube a "Especialista Don Big". El texto libre va a la IA con `channel: "whatsapp"` (la IA puede asignar lagartijas con la línea `LAGARTIJAS: +N`).
+3. **Don Big en X** (simulación) — `src/components/XFeed.tsx`, posts en `src/beto/xposts.ts`. Perfil, posts con onomatopeyas armados con los partidos reales, encuestas, likes, tendencias y botón para que la IA publique (`channel: "x"`, máx. 280 caracteres).
+4. Sistema gráfico · 5. Cerebro de Don Big.
 
 Los retos de lagartijas son por no saber datos o dormirse, nunca por no apostar, no depositar o no activar el bono. Las burlas de X son a jugadas y marcadores, nunca a personas ni aficiones.
 
@@ -108,9 +108,9 @@ WhatsApp y TikTok no tienen conexión aquí: el panel da el texto para copiar y 
 - `src/server/apiFootball.ts` — conector de API-Football: partidos de Liga MX, pronóstico, forma, comparativa y goleadores, con caché.
 - `netlify/functions/partidos.ts` — `GET /api/partidos`.
 - `src/beto/cards.ts` — tarjetas del chat (partido, pronóstico, juegos, pausa, jugadores, estadísticas, secciones). Las usan el cliente y el servidor.
-- `src/beto/scripted.ts` — respuestas armadas (botones rápidos, "La opinión de BETO" y respaldo si la IA falla).
+- `src/beto/scripted.ts` — respuestas armadas (botones rápidos, "La opinión de Don Big" y respaldo si la IA falla).
 - `src/beto/useBeto.ts` — motor del chat: poses, reacciones por modo, silbatazo, regaños por inactividad (25 s / 30 s, hasta 3), gestos cada 6 s minimizado y cada 10 s abierto.
-- `src/beto/poses.ts` — los 6 gestos, posición de párpados (parpadeo cada 3 s) y animaciones.
+- `src/beto/poses.ts` — imagen de cada gesto (hoy todos usan la misma del oso), avatares y animaciones.
 - `src/components/` — `BetoFigure` (personaje animado), `BetoChat` (chat y lanzador), `MessageCard`.
 - `src/beto/api.ts` — cliente de `/api/beto` con canal (`web`, `whatsapp`, `x`).
 - `src/beto/useVoice.ts` + `src/components/VoiceNote.tsx` — reproductor de notas de voz (un audio a la vez en la página, onda, salto al tocar, velocidad 1×/1.5×/2×). Para agregar la transcripción de un audio, llena su campo `transcript`.

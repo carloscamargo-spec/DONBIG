@@ -21,7 +21,7 @@ const COLORS = [
 ];
 
 const STEPS = [
-  ['1 · Escucha', 'Mensaje, botón o clic en “La opinión de BETO”.'],
+  ['1 · Escucha', 'Mensaje, botón o clic en “La opinión de Don Big”.'],
   ['2 · Lee la intención', 'Partido, pronóstico, casino, sitio o señal de riesgo. Elige el modo de voz.'],
   ['3 · Consulta APIs', 'Solo responde con datos reales de las fuentes conectadas.'],
   ['4 · Responde', 'Máximo tres frases y una tarjeta con el dato.'],
@@ -70,10 +70,10 @@ export function App({ settings }: { settings: BetoSettings }) {
 
   return (
     <div className="page">
-      <section className="section" data-screen-label="01 Sitio + BETO">
+      <section className="section" data-screen-label="01 Sitio + Don Big">
         <div className="intro">
-          <div className="eyebrow">Big Bola · Sistema BETO</div>
-          <h1 className="intro__title">BETO, tu coach de entretenimiento</h1>
+          <div className="eyebrow">Big Bola · Sistema Don Big</div>
+          <h1 className="intro__title">Don Big, tu coach de entretenimiento</h1>
           <p className="intro__text">Chat en vivo dentro del sitio. Lee partidos, recomienda juegos de casino, orienta en el sitio y te habla como entrenador. Prueba los botones o escríbele.</p>
         </div>
 
@@ -114,7 +114,7 @@ export function App({ settings }: { settings: BetoSettings }) {
                         <span className="match__centro">{p.marcador || p.hora}</span>
                         <span style={{ textAlign: 'right' }}>{p.visita}</span>
                       </div>
-                      <button className="match__btn" onClick={() => beto.askScripted('La opinión de BETO: ' + p.local + ' vs ' + p.visita)}>La opinión de BETO ›</button>
+                      <button className="match__btn" onClick={() => beto.askScripted('La opinión de Don Big: ' + p.local + ' vs ' + p.visita)}>La opinión de Don Big ›</button>
                     </div>
                   ))}
                 </div>
@@ -128,19 +128,19 @@ export function App({ settings }: { settings: BetoSettings }) {
         </div>
       </section>
 
-      <section className="section section--sub" data-screen-label="02 BETO en WhatsApp">
+      <section className="section section--sub" data-screen-label="02 Don Big en WhatsApp">
         <div className="sec-head">
           <div className="eyebrow">02 · Simulación</div>
-          <h2>BETO en tu WhatsApp</h2>
+          <h2>Don Big en tu WhatsApp</h2>
           <p className="sec-sub">El mismo coach, ahora como contacto. Te despierta, te reta y te entrena con datos reales hasta volverte especialista. Contesta las encuestas o escríbele.</p>
         </div>
         <WhatsAppSim dataset={dataset} settings={settings} />
       </section>
 
-      <section className="section section--sub" data-screen-label="03 BETO en X">
+      <section className="section section--sub" data-screen-label="03 Don Big en X">
         <div className="sec-head">
           <div className="eyebrow">03 · Simulación</div>
-          <h2>BETO en X</h2>
+          <h2>Don Big en X</h2>
           <p className="sec-sub">Postea cada jornada a su manera: onomatopeyas, burlas de cancha y datos. Los posts salen de los partidos reales de Liga MX, Premier League, NFL y MLB.</p>
         </div>
         <XFeed dataset={dataset} settings={settings} />
@@ -195,7 +195,7 @@ export function App({ settings }: { settings: BetoSettings }) {
           <div className="panel">
             <div className="panel-label">Lanzador</div>
             <div className="gs-nudge">¡Oye, tú! Ya va a empezar el Clásico. ¿Lo leemos?</div>
-            <div className="gs-launch"><span className="avatar avatar--40" style={avatar(AVATAR_BASE)} />Habla con BETO</div>
+            <div className="gs-launch"><span className="avatar avatar--40" style={avatar(AVATAR_BASE)} />Habla con Don Big</div>
             <div className="gs-note">La burbuja aparece solo con un disparador real: partido en vivo del equipo favorito, inicio de un partido destacado o regreso tras una pausa.</div>
           </div>
         </div>
@@ -214,8 +214,8 @@ export function App({ settings }: { settings: BetoSettings }) {
         </div>
       </section>
 
-      <section className="section section--sub section--last" data-screen-label="05 Cerebro de BETO">
-        <div className="sec-head"><div className="eyebrow">05</div><h2>Cerebro de BETO</h2></div>
+      <section className="section section--sub section--last" data-screen-label="05 Cerebro de Don Big">
+        <div className="sec-head"><div className="eyebrow">05</div><h2>Cerebro de Don Big</h2></div>
         <div className="steps">
           {STEPS.map(([t, d]) => <div key={t} className="step"><span className="step__t">{t}</span><span className="step__d">{d}</span></div>)}
         </div>

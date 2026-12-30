@@ -1,4 +1,4 @@
-// Motor del chat de BETO: mensajes, poses, reacciones, silbato, regaños por
+// Motor del chat de Don Big: mensajes, poses, reacciones, silbato, regaños por
 // inactividad y ciclo de gestos con el chat minimizado.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHIPS, CHIP_Q, MODES, NAGS, NUDGES, POKES, featuredMatch, liveMatch, matchName, type Dataset, type ModeKey } from './data';
@@ -59,7 +59,7 @@ export function useBeto(settings: BetoSettings, dataset: Dataset) {
     open: true, input: '', typing: false, chipOffset: 0, last: null,
     messages: [
       { ...mk('beto', '', 'COACH'), voice: WELCOME_VOICE },
-      mk('beto', '¿Qué onda, campeón? 👋 Soy BETO, tu coach. Aquí no se viene a adivinar, se viene a leer el partido. ¿A qué equipo le vas, o qué se te antoja hoy?', undefined, null, ['Fútbol', 'NFL', 'Béisbol']),
+      mk('beto', '¿Qué onda, campeón? 👋 Soy Don Big, tu coach. Aquí no se viene a adivinar, se viene a leer el partido. ¿A qué equipo le vas, o qué se te antoja hoy?', undefined, null, ['Fútbol', 'NFL', 'Béisbol']),
     ],
     pose: 'saludo', basePose: 'saludo', react: { id: 0, mode: null }, whistleId: 0, whistling: false, cycle: 0,
   }));
@@ -139,7 +139,7 @@ export function useBeto(settings: BetoSettings, dataset: Dataset) {
     reactTo(reply.mode, !!reply.card);
   }, [set, aiReply, reactTo]);
 
-  /** Marca actividad (p. ej. escuchar una nota de voz) para que BETO no regañe por inactividad. */
+  /** Marca actividad (p. ej. escuchar una nota de voz) para que Don Big no regañe por inactividad. */
   const touch = useCallback(() => { t.current.lastAct = Date.now(); }, []);
 
   const pokeBeto = useCallback(() => {

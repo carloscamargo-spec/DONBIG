@@ -4,7 +4,7 @@ import { App } from './App';
 import type { BetoSettings, Intensity } from './beto/useBeto';
 import './styles.css';
 
-// Ajustes de BETO. Se pueden cambiar con variables VITE_BETO_* al compilar
+// Ajustes de Don Big. Se pueden cambiar con variables VITE_BETO_* al compilar
 // o en la URL para pruebas: ?ia=0&tono=rudo&sonido=0
 const q = new URLSearchParams(window.location.search);
 const flag = (v: string | null | undefined, def: boolean) => (v == null || v === '' ? def : !/^(0|false|no)$/i.test(v));
